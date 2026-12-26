@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Treinador de Velocidades</title>
-<meta name="claude:search" content="Treinador para memorizar os limites gerais de velocidade do Código da Estrada português. Faz perguntas aleatórias, corrige a resposta escrita, mostra um resumo no fim e guarda estatísticas. Dois testes: veículos; outros.">
+<meta name="claude:search" content="Treinador para memorizar os limites gerais de velocidade do Código da Estrada português. Faz perguntas aleatórias, corrige a resposta escrita, mostra um resumo no fim e guarda estatísticas. Dois testes de velocidade (veículos; outros) e um da taxa de álcool (TAS), com regime probatório.">
 <style>
 :root{--ac:#24805a;--bg:color-mix(in srgb,var(--ac) 7%,#111014);--card:color-mix(in srgb,var(--ac) 11%,#1b191f);--line:color-mix(in srgb,var(--ac) 22%,#322f38);--ink:color-mix(in srgb,var(--ac) 55%,#fff);--fg:#f4f1f6;--mute:#a7a1ae;--ok:#3ecf7a;--no:#ff5d5d}
 :root[data-theme=light]{--bg:color-mix(in srgb,var(--ac) 5%,#f8f7f9);--card:#fff;--line:color-mix(in srgb,var(--ac) 16%,#e2e0e6);--ink:var(--ac);--fg:#1f1b23;--mute:#66616d;--ok:#14874a;--no:#c92a2a}
@@ -24,6 +24,7 @@ h1{font-size:1.3rem;font-weight:500;margin:0 0 4px}h2{font-size:.85rem;font-weig
 .counts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;background:var(--bg);border-radius:20px}
 .counts button{min-width:0;height:46px;padding:0;border-color:transparent;border-radius:14px;font-variant-numeric:tabular-nums;color:var(--mute)}
 .counts button.on{color:var(--fg);font-weight:600}
+.counts.lim{grid-template-columns:repeat(7,1fr)}
 .counts.two{grid-template-columns:1fr 1fr}.counts.two button{padding:0 6px;line-height:1.2}
 @media (min-width:560px){.counts{grid-template-columns:repeat(8,1fr)}}
 .big{width:100%;margin-top:24px;padding:14px;font-weight:500}
@@ -49,7 +50,7 @@ h1{font-size:1.3rem;font-weight:500;margin:0 0 4px}h2{font-size:.85rem;font-weig
 nav .icon{padding:0;display:grid;place-items:center}
 nav .icon.on{background:var(--card);border-color:var(--ac);color:var(--ink)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .opt{border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;min-width:0;font-size:.85rem;color:var(--mute);background:transparent}
 .opt svg{height:46px;width:100%;color:#85818c}
 .opt[aria-pressed=true]{color:var(--fg)}
@@ -89,6 +90,15 @@ blockquote{margin:20px 0;padding:6px 14px;border-left:3px solid var(--ac);color:
 .bc h1{margin-bottom:0}.bc p{margin:4px 0 0}.bc .go{margin:14px 0 0}
 .item-row{display:flex;width:100%;justify-content:space-between;gap:10px;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0;text-decoration:none;color:var(--fg)}
 .list .item-row:first-child{border-top:0}
+.roads{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:6px;background:var(--bg);border-radius:20px}
+.roads .opt{border-color:transparent;border-radius:14px}.roads .opt[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 24%,transparent)}
+.roads .opt{grid-column:span 2;text-align:center;line-height:1.25}.roads .opt:nth-child(-n+2){grid-column:span 3}
+.clock{font-variant-numeric:tabular-nums}.clock.low{color:var(--no)}
+.menu{border:0;padding:0}.menu>summary{display:flex;justify-content:space-between;align-items:center;list-style:none}.menu>summary::-webkit-details-marker{display:none}.menu>summary h1{margin:0}.menu>summary .chev{font-size:2rem;line-height:1}.menu[open]>summary .chev{transform:rotate(180deg)}
+.item.skip{border-color:#e0a800}h2.skip{color:#e0a800}
+.menu-card .counts button:disabled{opacity:.35;cursor:default}
+.tas{grid-template-columns:repeat(4,1fr)}.tas .opt{grid-column:auto!important}
+@media (max-width:420px){.tas{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -134,9 +144,15 @@ outros:{name:"Outros",v:[
 ["Um trator agrícola ou florestal",20,30,40,null,null],
 ["Uma máquina agrícola, tratocarro ou motocultivador",20,20,20,null,null]]}};
 const COUNTS=[5,10,15,20,25,30,45,50];
-const pool=k=>TESTS[k].v.flatMap((r,i)=>PLACES.map((p,j)=>({i,j,a:r[j+1]})).filter(q=>q.a!=null&&(P.coex||q.j>0)));
+const LIMITS=[0,2,5,8,10,12,15]; // minutos; 0 = sem limite
+const LOCS="Lisboa,Porto,Setúbal,Braga,Coimbra,Faro,Évora,Aveiro,Leiria,Viseu,Guarda,Beja,Portalegre,Santarém,Bragança,Vila Real,Castelo Branco,Viana do Castelo,Almada,Seixal,Barreiro,Moita,Montijo,Alcochete,Palmela,Sesimbra,Azeitão,Pinhal Novo,Quinta do Conde,Amora,Corroios,Sintra,Cascais,Estoril,Oeiras,Amadora,Odivelas,Loures,Sacavém,Queluz,Mafra,Ericeira,Vila Franca de Xira,Alverca,Torres Vedras,Alenquer,Peniche,Óbidos,Caldas da Rainha,Nazaré,Alcobaça,Batalha,Fátima,Ourém,Tomar,Abrantes,Torres Novas,Entroncamento,Almeirim,Coruche,Benavente,Grândola,Sines,Santiago do Cacém,Alcácer do Sal,Odemira,Comporta,Elvas,Estremoz,Vila Viçosa,Montemor-o-Novo,Reguengos,Serpa,Moura,Mértola,Lagos,Portimão,Albufeira,Loulé,Tavira,Olhão,Silves,Sagres,Monchique,Guimarães,Barcelos,Famalicão,Matosinhos,Maia,Gondomar,Valongo,Penafiel,Amarante,Chaves,Mirandela,Lamego,Águeda,Ovar,Figueira da Foz,Covilhã".split(",");
+const newLoc=()=>LOCS[Math.floor(Math.random()*LOCS.length)];
+const ROADS=["Coexistência","Dentro da Localidade","Fora da Localidade","Vias Reservadas","Autoestrada"];
+// escolha de estradas; quem tinha as zonas de coexistência desligadas mantém-nas desligadas
+const roads=()=>Array.isArray(P.roads)&&P.roads.length?P.roads:P.coex===false?[1,2,3,4]:[0,1,2,3,4];
+const pool=k=>TESTS[k].v.flatMap((r,i)=>PLACES.map((p,j)=>({i,j,a:r[j+1]})).filter(q=>q.a!=null&&roads().includes(q.j)));
 const COLORS={Roxo:"#9a4a92",Azul:"#2f6fd0",Turquesa:"#147d86",Verde:"#24805a",Laranja:"#b35c12",Vermelho:"#b93a46",Rosa:"#b8447c",Cinzento:"#62677a"};
-const PK="velocidades-prefs",DEF={color:"Verde",light:false,coex:true,mc:true,n:3,bc:"",z:100};
+const PK="velocidades-prefs",DEF={color:"Verde",light:false,relogio:true,limit:0,mc:true,n:3,bc:"",z:100};
 let P={...DEF},prefsTouched=false;
 try{P={...DEF,light:localStorage.getItem("velocidades-theme")==="light",...JSON.parse(localStorage.getItem(PK))}}catch(e){}
 function paint(){const r=document.documentElement;r.dataset.theme=P.light?"light":"";r.style.setProperty("--ac",COLORS[P.color]||COLORS.Verde);zoomTo(P.z||100)}
@@ -212,27 +228,100 @@ function exams(){
  ${c==="B"?`<h2>Tema</h2><div class="themes">${THEMES.map((x,i)=>`<button data-theme-i="${i}" class="${S.theme===i?"on":""}">${x[0]}</button>`+(S.theme===i?go:"")).join("")}</div>`:`<p class="mute">Só é possível fazer testes temáticos na Categoria B.${go}</p>`}</div>`;
 }
 
+/* ---------- sinais ---------- */
+function sign(j,loc){
+ const on=roads().includes(j);
+ const fit=loc.length>11?`textLength="160" lengthAdjust="spacingAndGlyphs"`:"";
+ const name=`<rect x="14" y="24" width="180" height="70" rx="8"/><text x="104" y="68" text-anchor="middle" font-size="28" font-weight="600" fill="currentColor" stroke="none" ${fit}>${loc}</text>`;
+ const art=[
+  `<use href="#zone" x="10" y="8" width="188" height="102"/>`,
+  name,
+  name+`<path d="M24 86L184 32" style="stroke-width:5"/>`,
+  `<path d="M64 40l13-20q2-4 7-4h40q5 0 7 4l13 20M50 84V50l10-10h88l10 10v34zM56 84v12h18V84M134 84v12h18V84M84 70h40"/><circle cx="68" cy="60" r="6"/><circle cx="140" cy="60" r="6"/>`,
+  `<path d="M92 14l-4 22M116 14l4 22M84 62L70 104M124 62l14 42M104 16v12M104 68v10M104 90v12M40 40h128v16H40zM54 56v22M154 56v22"/>`][j];
+ return `<svg class="i" viewBox="10 8 188 102" aria-hidden="true">${art}${on||j===1||j===2?"":`<path d="M190 12L14 98" style="stroke-width:5"/>`}</svg>`;
+}
+
+/* ---------- temporizador ---------- */
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const elapsed=Q=>Math.floor(((Q.t1||Date.now())-Q.t0)/1000);
+const clockText=Q=>Q.limit?mmss(Math.max(0,Q.limit*60-elapsed(Q))):mmss(elapsed(Q));
+// devolve true se o tempo acabou e o teste foi fechado agora
+function expire(){
+ const Q=S.quiz;
+ if(!Q||Q.t1||!Q.limit||Date.now()<Q.t0+Q.limit*60000)return false;
+ Q.t1=Q.t0+Q.limit*60000;Q.n=Q.qs.length;record({tests:1});
+ if(S.view==="quiz"){S.view="end";render()}
+ return true;
+}
+setInterval(()=>{
+ if(expire())return;
+ const el=$("clock"),Q=S.quiz;
+ if(el&&Q&&Q.timer){el.textContent=clockText(Q);el.classList.toggle("low",!!Q.limit&&Q.limit*60-elapsed(Q)<=30)}
+},250);
+
+/* ---------- taxa de álcool (arts. 81.º, 145.º a 148.º do Código da Estrada) ---------- */
+const TAS_TOPICS=["Limites","Coimas","Inibição","Pontos"];
+const TAS_WHO={geral:"condutor em geral",prof:"motorista profissional (por exemplo, de táxi ou TVDE)",prob:"condutor em regime probatório"};
+const TAS_OPTS={"g/l":[.2,.3,.5,.8,1,1.2,1.5],"€":[120,250,500,600,1000,1250,2500,3000],"meses":[1,2,6,12,18,24,36],"pontos":[2,3,4,5,6]};
+const tasTopics=()=>Array.isArray(P.tas)&&P.tas.length?P.tas:[0,1,2,3];
+const tasKind=()=>P.prob?"prob":S.who||"geral";
+const num=v=>String(v).replace(".",",");
+function tasPool(){
+ const k=tasKind(),low=k!=="geral",who=TAS_WHO[k];
+ const [g,m]=low?[.2,.5]:[.5,.8],[xg,xm]=low?[.3,.7]:[.6,.9];
+ const q=(j,t,a,u)=>({j,t,a,u});
+ const case_=x=>`Um ${who} acusa ${num(x)} g/l.`;
+ return [
+  q(0,`A partir de que taxa (g/l) um ${who} comete uma contraordenação grave?`,g,"g/l"),
+  q(0,`A partir de que taxa (g/l) um ${who} comete uma contraordenação muito grave?`,m,"g/l"),
+  q(0,`A partir de que taxa (g/l) é crime para um ${who}?`,1.2,"g/l"),
+  q(1,`${case_(xg)} Qual é a coima mínima, em euros?`,250,"€"),
+  q(1,`${case_(xg)} Qual é a coima máxima, em euros?`,1250,"€"),
+  q(1,`${case_(xm)} Qual é a coima mínima, em euros?`,500,"€"),
+  q(1,`${case_(xm)} Qual é a coima máxima, em euros?`,2500,"€"),
+  q(2,`${case_(xg)} Qual é a inibição de conduzir mínima, em meses?`,1,"meses"),
+  q(2,`${case_(xg)} Qual é a inibição de conduzir máxima, em meses?`,12,"meses"),
+  q(2,`${case_(xm)} Qual é a inibição de conduzir mínima, em meses?`,2,"meses"),
+  q(2,`${case_(xm)} Qual é a inibição de conduzir máxima, em meses?`,24,"meses"),
+  q(3,`${case_(xg)} Quantos pontos perde na carta?`,3,"pontos"),
+  q(3,`${case_(xm)} Quantos pontos perde na carta?`,5,"pontos"),
+  q(3,`${case_(1.4)} É crime. Quantos pontos perde na carta?`,6,"pontos")
+ ].filter(x=>tasTopics().includes(x.j));
+}
+function tasIcon(j){
+ const art=[
+  `<path d="M24 8c8 10 13 16 13 23a13 13 0 0 1-26 0c0-7 5-13 13-23z"/><path d="M18 31a6 6 0 0 0 6 6"/>`,
+  `<path d="M35 11a15 15 0 1 0 0 26M10 20h18M10 28h16"/>`,
+  `<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="4"/><path d="M8 20l12 3M40 20l-12 3M24 29v11"/>`,
+  `<rect x="6" y="11" width="36" height="26" rx="4"/><circle cx="16" cy="22" r="4"/><path d="M11 31q5-5 10 0M27 20h9M27 28h9"/>`][j];
+ return `<svg class="i" viewBox="0 0 48 48" aria-hidden="true">${art}</svg>`;
+}
+
 /* ---------- ecrãs ---------- */
-let S={view:"home",test:"auto",count:15,quiz:null};
+let S={view:"home",test:"auto",count:15,nTas:10,who:"geral",quiz:null};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
-const question=q=>`${TESTS[S.quiz.test].v[q.i][0]} ${PLACES[q.j]} pode ir até quantos km/h?`;
+const question=q=>q.t||`${TESTS[S.quiz.test].v[q.i][0]} ${PLACES[q.j]} pode ir até quantos km/h?`;
+const val=(q,v)=>`${num(v)} ${q.u||"km/h"}`;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function start(){
+function start(game){
+ const tas=game==="tas",n=tas?S.nTas||10:S.count,base=tas?tasPool():pool(S.test),same=(a,b)=>tas?a.t===b.t:a.i===b.i&&a.j===b.j;
  let qs=[];
- while(qs.length<S.count){
-  const d=shuffle(pool(S.test)),last=qs[qs.length-1];
-  if(last&&d[0].i===last.i&&d[0].j===last.j)d.push(d.shift());
+ while(qs.length<n){
+  const d=shuffle([...base]),last=qs[qs.length-1];
+  if(last&&d.length>1&&same(d[0],last))d.push(d.shift());
   qs=qs.concat(d);
  }
  const all=[20,30,40,45,50,60,70,80,90,100,110,120];
- qs=qs.slice(0,S.count).map(q=>P.mc?{...q,o:shuffle([q.a,...all.filter(v=>v!==q.a).map(v=>[v,Math.abs(v-q.a)+Math.random()*40]).sort((x,y)=>x[1]-y[1]).slice(0,P.n-1).map(x=>x[0])])}:q);
- S.quiz={test:S.test,qs,n:0,done:[]};S.view="quiz";render();
+ qs=qs.slice(0,n).map(q=>{if(!P.mc)return q;const vs=tas?TAS_OPTS[q.u]:all,far=tas?vs.length:40;
+  return {...q,o:shuffle([q.a,...vs.filter(v=>v!==q.a).map(v=>[v,Math.abs(vs.indexOf(v)-vs.indexOf(q.a))*(tas?1:0)+(tas?0:Math.abs(v-q.a))+Math.random()*far]).sort((x,y)=>x[1]-y[1]).slice(0,P.n-1).map(x=>x[0])])}});
+ S.quiz={game:tas?"tas":"vel",test:S.test,qs,n:0,done:[],timer:P.relogio,limit:P.relogio?P.limit:0,t0:Date.now()};S.view="quiz";render();
 }
 function answer(v){
- const Q=S.quiz;if(Q.done.length>Q.n)return;
+ const Q=S.quiz;if(expire()||Q.done.length>Q.n)return;
  const q=Q.qs[Q.n],ok=v===q.a;
  Q.done.push({you:v,ok});
- record({answered:1,correct:+ok,byTest:{[Q.test]:{a:1,c:+ok}}});
+ record({answered:1,correct:+ok,byTest:Q.game==="tas"?{}:{[Q.test]:{a:1,c:+ok}}});
  render();
 }
 function submit(){
@@ -240,12 +329,13 @@ function submit(){
  if(Q.done.length>Q.n)return next();
  if(Q.qs[Q.n].o)return;
  const v=$("in").value.trim();
- if(!/^\d{1,3}$/.test(v)){$("in").focus();return}
- answer(+v);
+ if(!/^\d{1,4}([.,]\d{1,2})?$/.test(v)){$("in").focus();return}
+ answer(+v.replace(",","."));
 }
 function next(){
+ if(expire()||S.quiz.t1)return;
  const Q=S.quiz;Q.n++;
- if(Q.n>=Q.qs.length){S.view="end";record({tests:1})}
+ if(Q.n>=Q.qs.length){S.view="end";Q.t1=Date.now();record({tests:1})}
  render();
 }
 function profile(){
@@ -270,7 +360,10 @@ function settings(){
  <h2>Cor do tema</h2><div class="counts colors">${Object.entries(COLORS).map(([k,c])=>`<button class="sw" data-color="${k}" style="background:${c}" aria-label="${k}" title="${k}" aria-pressed="${P.color===k}"></button>`).join("")}</div>
  <h2>Aparência</h2><div class="counts two"><button data-light="0" class="${P.light?"":"on"}">Escuro</button><button data-light="1" class="${P.light?"on":""}">Claro</button></div>
  <h2>Opções na escolha múltipla</h2><div class="counts three">${[2,3,4].map(n=>`<button data-n="${n}" class="${P.n===n?"on":""}">${n}</button>`).join("")}</div>
- <h2>Link do teu perfil no Bom Condutor</h2><div><input id="bc" type="url" class="field" autocomplete="off" aria-label="Link do teu perfil no Bom Condutor" placeholder="https://www.bomcondutor.pt/…" value="${esc(P.bc||"")}"><button class="main big" style="margin-top:10px" data-act="savebc">Guardar</button></div>
+ <h2>Temporizador</h2><div class="counts two"><button data-timer="0" class="${P.relogio?"":"on"}">Desligado</button><button data-timer="1" class="${P.relogio?"on":""}">Ligado</button></div>
+  ${P.relogio?`<h2>Tempo Limite</h2><div class="counts lim">${LIMITS.map(m=>`<button data-limit="${m}" class="${P.limit===m?"on":""}"${m?"":` aria-label="Sem limite" title="Sem limite"`}>${m||"X"}</button>`).join("")}</div>`:""}
+  <h2>Link do teu perfil
+  <div><input id="bc" type="url" class="field" autocomplete="off" aria-label="Link do teu perfil no Bom Condutor" placeholder="https://www.bomcondutor.pt/…" value="${esc(P.bc||"")}"><button class="main big" style="margin-top:10px" data-act="savebc">Guardar</button></div>
  <p class="mute" aria-live="polite">${S.bcMsg||""}</p></div>`;
 }
 function saveBc(){
@@ -283,47 +376,69 @@ function saveBc(){
  }
  setPref("bc",v);S.bcMsg=v?"Guardado. Abre-o no teu perfil.":"Link removido.";render();
 }
+// tempo limite dentro de cada jogo (o mesmo valor das Definições)
+const limitRow=()=>P.relogio?`<h2>Tempo Limite</h2><div class="counts lim">${LIMITS.map(m=>`<button data-limit="${m}" class="${P.limit===m?"on":""}"${m?"":` aria-label="Sem limite" title="Sem limite"`}>${m||"X"}</button>`).join("")}</div>`:"";
 function render(){
  const Q=S.quiz;
  $("navU").className="icon"+(S.view==="user"?" on":"");$("navS").className="icon"+(S.view==="set"?" on":"");$("navT").className="tab"+(["home","quiz","end"].includes(S.view)?" on":"");$("navE").className="tab"+(S.view==="study"?" on":"");$("navX").className="tab"+(S.view==="exams"?" on":"");
  if(S.view==="home"){
-  app.innerHTML=`<div class="card"><h1>Velocidades</h1>
+  app.innerHTML=`<div class="card menu-card"><details class="menu" data-menu="open"${S.open?" open":""}><summary><h1>Velocidades</h1><span class="chev" aria-hidden="true">▾</span></summary>
   <h2>Tipo</h2><div class="counts two">${Object.entries(TESTS).map(([k,t])=>`<button data-test="${k}" class="${S.test===k?"on":""}">${t.name}</button>`).join("")}</div>
+  <h2>Estradas</h2><div class="roads">${[1,2,0,3,4].map(j=>[ROADS[j],j]).map(([n,j])=>`<button class="opt" data-road="${j}" aria-pressed="${roads().includes(j)}">${sign(j,S.loc||(S.loc=newLoc()))}${n}</button>`).join("")}</div>
   <h2>Perguntas</h2><div class="counts">${COUNTS.map(c=>`<button data-count="${c}" class="${S.count===c?"on":""}">${c}</button>`).join("")}</div>
+  ${limitRow()}
   <h2>Mods</h2>
   <div class="opts">
-  <button class="opt" data-act="coex" aria-pressed="${P.coex}"><svg class="i" viewBox="10 8 188 102"><use href="#zone" x="10" y="8" width="188" height="102"/>${P.coex?"":`<path d="M190 12L14 98" style="stroke-width:5"/>`}</svg>Zonas de Coexistência</button>
   <button class="opt" data-act="mc" aria-pressed="${P.mc}"><svg class="i" viewBox="0 0 48 48">${P.mc?`<use href="#list"/>`:`<path d="M9 10h30M9 24h30M9 38h30"/>`}</svg>${P.mc?"Múltipla":"Escrita"}</button>
   </div>
-  ${S.count>pool(S.test).length?`<p class="mute">Este teste tem ${pool(S.test).length} perguntas diferentes, por isso algumas vão repetir-se.</p>`:""}
-  <button class="main big" data-act="start">Começar</button></div>`;
+  <button class="main big" data-act="start" data-game="vel">Começar</button></details></div>
+  <div class="card menu-card"><details class="menu" data-menu="openTas"${S.openTas?" open":""}><summary><h1>Taxa de Álcool</h1><span class="chev" aria-hidden="true">▾</span></summary>
+  <h2>Tipo</h2><div class="counts two">${[["geral","Geral"],["prof","Profissionais"]].map(([k,n])=>`<button data-who="${k}" ${P.prob?"disabled":""} class="${!P.prob&&(S.who||"geral")===k?"on":""}">${n}</button>`).join("")}</div>
+  <h2>Sobre</h2><div class="roads tas">${TAS_TOPICS.map((n,j)=>`<button class="opt" data-topic-tas="${j}" aria-pressed="${tasTopics().includes(j)}">${tasIcon(j)}${n}</button>`).join("")}</div>
+  <h2>Perguntas</h2><div class="counts">${COUNTS.map(c=>`<button data-count-tas="${c}" class="${(S.nTas||10)===c?"on":""}">${c}</button>`).join("")}</div>
+  ${limitRow()}
+  <h2>Mods</h2>
+  <div class="opts">
+  <button class="opt" data-act="mc" aria-pressed="${P.mc}"><svg class="i" viewBox="0 0 48 48">${P.mc?`<use href="#list"/>`:`<path d="M9 10h30M9 24h30M9 38h30"/>`}</svg>${P.mc?"Múltipla":"Escrita"}</button>
+  <button class="opt" data-act="prob" aria-pressed="${!!P.prob}"><svg class="i" viewBox="0 0 48 48"><path d="M10 42L18 6h12l8 36zM15 20h18M12 32h24"/></svg>Regime Probatório</button>
+  </div>
+  <button class="main big" data-act="start" data-game="tas">Começar</button></details></div>`;
  }else if(S.view==="quiz"){
   const q=Q.qs[Q.n],r=Q.done[Q.n];
   const good=Q.done.filter(d=>d.ok).length,bad=Q.done.length-good;
-  app.innerHTML=`<div class="card"><div class="mute top"><span>Pergunta ${Q.n+1} de ${Q.qs.length}</span><span class="score"><span aria-label="${bad} erradas">${bad}<svg viewBox="0 0 24 24" style="stroke:var(--no)" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span aria-label="${good} certas">${good}<svg viewBox="0 0 24 24" style="stroke:var(--ok)" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></span></span></div>
+  app.innerHTML=`<div class="card"><div class="mute top"><span>Pergunta ${Q.n+1} de ${Q.qs.length}</span><span class="score">${Q.timer?`<span class="clock" id="clock" role="timer">${clockText(Q)}</span>`:""}<span aria-label="${bad} erradas">${bad}<svg viewBox="0 0 24 24" style="stroke:var(--no)" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span aria-label="${good} certas">${good}<svg viewBox="0 0 24 24" style="stroke:var(--ok)" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></span></span></div>
   <div class="bar"><i style="width:${Q.done.length/Q.qs.length*100}%"></i></div>
   <div class="q">${question(q)}</div>
-  ${q.o?`<div class="choices${q.o.length===3?" three":""}">${q.o.map(v=>`<button data-pick="${v}" ${r?"disabled":""} class="${r?v===q.a?"right":v===r.you?"wrong":"":""}">${v}</button>`).join("")}</div>
-  ${r?`<button class="main big" data-act="submit">${Q.n+1<Q.qs.length?"Seguinte":"Ver resumo"}</button>`:""}`:`<div class="ans"><input id="in" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Velocidade em km/h" ${r?`value="${r.you}" readonly`:""}>
+  ${q.o?`<div class="choices${q.o.length===3?" three":""}">${q.o.map(v=>`<button data-pick="${v}" ${r?"disabled":""} class="${r?v===q.a?"right":v===r.you?"wrong":"":""}">${q.u?val(q,v):v}</button>`).join("")}</div>
+  ${r?`<button class="main big" data-act="submit">${Q.n+1<Q.qs.length?"Seguinte":"Ver resumo"}</button>`:""}`:`<div class="ans"><input id="in" inputmode="${q.u?"decimal":"numeric"}" maxlength="${q.u?5:3}" autocomplete="off" aria-label="Resposta em ${q.u||"km/h"}" ${r?`value="${num(r.you)}" readonly`:""}>
   <button class="main" data-act="submit">${r?(Q.n+1<Q.qs.length?"Seguinte":"Ver resumo"):"Verificar"}</button></div>`}
-  <div aria-live="polite">${r?`<div class="fb ${r.ok?"ok":"no"}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="1" transform="rotate(-90 24 24)"/><path pathLength="1" d="${r.ok?"M14 25l7 7 14-15":"M17 17l14 14M31 17L17 31"}"/></svg><span>${r.ok?"Boa.":`Não é. São <b style="color:var(--fg)">${q.a} km/h</b>.`}</span></div>`:""}</div></div>
+  <div aria-live="polite">${r?`<div class="fb ${r.ok?"ok":"no"}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="1" transform="rotate(-90 24 24)"/><path pathLength="1" d="${r.ok?"M14 25l7 7 14-15":"M17 17l14 14M31 17L17 31"}"/></svg><span>${r.ok?"Boa.":`Não é. ${q.u?"Resposta certa:":"São"} <b style="color:var(--fg)">${val(q,q.a)}</b>.`}</span></div>`:""}</div></div>
   <button class="danger" style="width:fit-content" data-act="quit">Sair</button>`;
   if(q.o){if(r)app.querySelector("[data-act=submit]").focus({preventScroll:true})}else $("in").focus({preventScroll:true});
  }else if(S.view==="end"){
   const c=Q.done.filter(d=>d.ok).length;
-  const list=ok=>Q.qs.map((q,i)=>({q,d:Q.done[i]})).filter(x=>x.d.ok===ok).map(x=>`<div class="item ${ok?"":"bad"}">${question(x.q)}<br>${ok?`<b>${x.q.a} km/h</b>`:`Respondeste ${x.d.you} · correto: <b>${x.q.a} km/h</b>`}</div>`).join("")||`<p class="mute">Nenhuma.</p>`;
+  const list=ok=>Q.qs.map((q,i)=>({q,d:Q.done[i]})).filter(x=>x.d&&x.d.ok===ok).map(x=>`<div class="item ${ok?"":"bad"}">${question(x.q)}<br>${ok?`<b>${val(x.q,x.q.a)}</b>`:`Respondeste ${num(x.d.you)} · correto: <b>${val(x.q,x.q.a)}</b>`}</div>`).join("")||`<p class="mute">Nenhuma.</p>`;
+  const skip=Q.qs.slice(Q.done.length),wrong=Q.done.length-c;
   app.innerHTML=`<div class="card"><h1>${c} de ${Q.qs.length} certas (${Math.round(c/Q.qs.length*100)}%)</h1>
-  <h2>Erraste (${Q.qs.length-c})</h2>${list(false)}<h2>Acertaste (${c})</h2>${list(true)}
-  <div class="row" style="margin-top:16px"><button class="main" data-act="start">Repetir</button><button data-act="quit">Voltar ao início</button></div></div>`;
+  ${Q.timer?`<p class="mute">Tempo: ${mmss(elapsed(Q))}${skip.length?" · o tempo acabou":""}</p>`:""}
+  ${skip.length?`<h2 class="skip">Não Respondeu (${skip.length})</h2>${skip.map(q=>`<div class="item skip">${question(q)}<br>Correto: <b>${val(q,q.a)}</b></div>`).join("")}`:""}
+  <h2>Erraste (${wrong})</h2>${list(false)}<h2>Acertaste (${c})</h2>${list(true)}
+  <div class="row" style="margin-top:16px"><button class="main" data-act="start" data-game="${Q.game||"vel"}">Repetir</button><button data-act="quit">Voltar ao início</button></div></div>`;
  }else if(S.view==="study")app.innerHTML=study();
  else if(S.view==="exams")app.innerHTML=exams();
  else if(S.view==="set")app.innerHTML=settings();
  else app.innerHTML=profile();
 }
 function refresh(){if(S.view==="user")render()}
+// o menu fica como o deixaste quando o ecrã é redesenhado
+// só um menu aberto de cada vez
+document.addEventListener("toggle",e=>{const m=e.target;if(!m.classList.contains("menu"))return;
+ if(m.open)document.querySelectorAll(".menu").forEach(o=>{if(o!==m){o.open=false;S[o.dataset.menu]=false}});
+ S[m.dataset.menu]=m.open},true);
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  const d=b.dataset;
+ if(b.id==="navT"||d.act==="quit")S.loc=newLoc();
  if(b.id==="navE"){S.view="study";S.topic=null}
  else if(d.topic){S.topic=+d.topic;render();scrollTo(0,0);return}
  else if(d.act==="back")S.topic=null
@@ -335,14 +450,20 @@ document.addEventListener("click",e=>{
  else if(d.color)setPref("color",d.color);
  else if(d.light)setPref("light",d.light==="1");
  else if(d.n)setPref("n",+d.n);
- else if(d.act==="coex")setPref("coex",!P.coex);
+ else if(d.road){const j=+d.road,r=roads();if(r.length===1&&r[0]===j)return;setPref("roads",r.includes(j)?r.filter(x=>x!==j):[...r,j].sort())}
+ else if(d.timer)setPref("relogio",d.timer==="1");
+ else if(d.limit)setPref("limit",+d.limit);
  else if(d.act==="mc")setPref("mc",!P.mc);
+ else if(d.act==="prob")setPref("prob",!P.prob);
+ else if(d.who)S.who=d.who;
+ else if(d.topicTas){const j=+d.topicTas,r=tasTopics();if(r.length===1&&r[0]===j)return;setPref("tas",r.includes(j)?r.filter(x=>x!==j):[...r,j].sort())}
+ else if(d.countTas)S.nTas=+d.countTas;
  else if(d.pick)return answer(+d.pick);
  else if(b.id==="navU"){S.view="user";S.confirm=false;queue(flush)}
  else if(b.id==="navT"){S.view=S.quiz?(S.quiz.n<S.quiz.qs.length?"quiz":"end"):"home"}
  else if(d.test)S.test=d.test;
  else if(d.count)S.count=+d.count;
- else if(d.act==="start"){if(S.view==="end")S.test=S.quiz.test;return start()}
+ else if(d.act==="start"){if(S.view==="end")S.test=S.quiz.test;return start(d.game)}
  else if(d.act==="submit")return submit();
  else if(d.act==="quit"){S.quiz=null;S.view="home"}
  else if(d.act==="ask")S.confirm=true;
