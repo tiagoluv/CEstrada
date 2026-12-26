@@ -5,10 +5,12 @@ Website em HMTL para ajudar-me a estudar o código da estrada de forma interativ
 Exames práticos atualmente implementados no website:
 
 - [x] Velocidades
+
+Outra função que vou implementar é tempo limite aos exames práticos e a escolha de fazer sobre qualquer tipo de estrada selecionada.
 - [ ] TAS
 - [ ] Cedência de Passagem
 
-Outra função que vou implementar é tempo limite aos exames práticos.
+
 
 ## Estudo
 O website têm uma aba de estudo, em que têm links de estudo para toda a matéria do código da estrada.
