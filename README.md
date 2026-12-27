@@ -17,7 +17,7 @@ O website têm uma aba de estudo, em que têm links de estudo para toda a matér
 Dá para começar testes no [Bom Condutor](https://www.bomcondutor.pt/teste) através deste website.
 
 ## Perfil
-Na secção do perfil, podemos ver as nossas estatísticas da prática deste website, [em conjunto com os do Bom Condutor](https://www.bomcondutor.pt/perfil/).
+Na secção do perfil, podemos ver as nossas, [em conjunto com os do Bom Condutor](https://www.bomcondutor.pt/perfil/).
 
 ## Agradecimentos / Créditos
 ### [Bom Condutor](https://www.bomcondutor.pt/)
