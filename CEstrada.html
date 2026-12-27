@@ -99,6 +99,37 @@ blockquote{margin:20px 0;padding:6px 14px;border-left:3px solid var(--ac);color:
 .menu-card .counts button:disabled{opacity:.35;cursor:default}
 .tas{grid-template-columns:repeat(4,1fr)}.tas .opt{grid-column:auto!important}
 @media (max-width:420px){.tas{grid-template-columns:1fr 1fr}}
+.map{display:block;width:100%;height:auto;border-radius:18px;margin:8px 0;touch-action:manipulation;user-select:none}
+.map text{font-family:system-ui,sans-serif;pointer-events:none}
+.veh,.tag{cursor:pointer}.veh:focus{outline:none}.veh:focus-visible .body{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 4px #fff)}
+.way{opacity:.85;pointer-events:none}
+.shake{animation:nope .38s ease-in-out}
+.veh{transition:opacity .2s}.veh.cool{opacity:.45;cursor:default}.tag{transition:opacity .2s}.tag.cool{opacity:.45;cursor:default}
+.sir{animation:sir .8s steps(1) infinite}.sir.b{animation-delay:.4s}.pisca{animation:pisca .7s steps(1) infinite}@keyframes pisca{50%{opacity:0}}@keyframes sir{0%,24%{fill:#6ec6ff}12%,36%,100%{fill:#10316b}}
+.list-q{margin-top:14px;padding:14px 16px;background:var(--bg);border-radius:20px}.qlist{max-height:320px;overflow:auto;margin-top:8px;padding-right:6px}
+/* barra de scroll nativa no estilo do projeto (página e listas) */
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ac) 55%,transparent);border:3px solid transparent;background-clip:padding-box;border-radius:999px;min-height:40px}
+::-webkit-scrollbar-thumb:hover{background-color:var(--ac)}
+::-webkit-scrollbar-corner{background:transparent}
+/* dentro do #app o zoom engrossava as barras: compensa para ficarem iguais à da página */
+#app ::-webkit-scrollbar{width:calc(12px / var(--z,1));height:calc(12px / var(--z,1))}
+#app ::-webkit-scrollbar-thumb{border-width:calc(3px / var(--z,1))}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--ac) transparent}}.qlist .item-row{padding:11px 4px}.qlist [hidden]{display:none}.list-q summary{font-weight:700;font-size:18px}.list-q .field{margin-top:12px;background:var(--card)}
+.mods{position:relative}.mods .opts{grid-template-columns:repeat(3,1fr);opacity:0;transition:opacity .25s}
+.mods .opt svg{height:34px}.mods .opt{padding:12px 4px;line-height:1.2}
+.allq{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:20px;background:var(--bg);border-color:var(--ac);font-weight:600;transition:opacity .25s}
+.allq svg.i{width:110px;height:74px;color:var(--ink);stroke-width:5}
+.mods.sel .opts,.mods.show .opts,.mods:has(:focus-visible) .opts{opacity:1}
+.mods.show .allq,.mods:has(:focus-visible) .allq{opacity:0;pointer-events:none}
+@media (hover:hover){.mods:hover .opts{opacity:1}.mods:hover .allq{opacity:0;pointer-events:none}}
+/* os Mods têm o mesmo fundo das outras escolhas (Tipo, Perguntas, Tempo Limite) */
+.opts{gap:6px;padding:6px;background:var(--bg);border-radius:20px}
+.opts .opt{border-color:transparent;border-radius:14px}
+.opts .opt[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 24%,transparent)}
+.allq{border-color:transparent}
+.brand{text-align:center;font-size:2.2rem;font-weight:700;color:var(--ink);margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -110,6 +141,7 @@ blockquote{margin:20px 0;padding:6px 14px;border-left:3px solid var(--ac);color:
 <symbol id="trash" viewBox="0 0 48 48"><path d="M8 12h32M18 12V7h12v5M12 12l2 30h20l2-30M20 20v14M28 20v14"/></symbol>
 <symbol id="zone" viewBox="10 8 188 102"><circle cx="41" cy="30" r="7"/><path d="M41 44v24M41 68l-9 26M41 68l9 26M41 48l-12 17M41 48l12 17"/><path d="M80 40h-4v-8l7-3 6-9h16l7 9 7 2v9h-5M92 40h14"/><circle cx="86" cy="40" r="5"/><circle cx="112" cy="40" r="5"/><path d="M152 42V26l12-11 12 11v16z"/><circle cx="98" cy="62" r="6"/><path d="M97 73l-4 13M93 86l-11 9M93 86l12 5 1 10M96 76l-13 3M96 76l13 8"/><circle cx="133" cy="89" r="6"/><path d="M184 56c0 24-12 37-28 41" opacity=".55"/></symbol>
 </defs></svg>
+<header class="brand">CEstrada</header>
 <nav>
 <button id="navT" class="tab on">Prática</button>
 <button id="navE" class="tab">Estudo</button>
@@ -156,7 +188,7 @@ const PK="velocidades-prefs",DEF={color:"Verde",light:false,relogio:true,limit:0
 let P={...DEF},prefsTouched=false;
 try{P={...DEF,light:localStorage.getItem("velocidades-theme")==="light",...JSON.parse(localStorage.getItem(PK))}}catch(e){}
 function paint(){const r=document.documentElement;r.dataset.theme=P.light?"light":"";r.style.setProperty("--ac",COLORS[P.color]||COLORS.Verde);zoomTo(P.z||100)}
-function zoomTo(z,live){const a=document.getElementById("app");a.style.zoom=z/100;document.querySelector("main").style.maxWidth=620*z/100+"px";if(!live)fitNav(z/100);a.style.setProperty("--z",z/100);document.getElementById("zoom").value=z;document.getElementById("zoomVal").textContent=z+"%"}
+function zoomTo(z,live){const a=document.getElementById("app");a.style.zoom=z/100;document.querySelector(".brand").style.zoom=z/100;document.querySelector("main").style.maxWidth=620*z/100+"px";if(!live)fitNav(z/100);a.style.setProperty("--z",z/100);document.getElementById("zoom").value=z;document.getElementById("zoomVal").textContent=z+"%"}
 function setPref(k,v){P[k]=v;prefsTouched=true;paint();try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}
  queue(async()=>{if(prefRef)await prefRef.set({...P})})}
 const $=id=>document.getElementById(id);
@@ -228,6 +260,524 @@ function exams(){
  ${c==="B"?`<h2>Tema</h2><div class="themes">${THEMES.map((x,i)=>`<button data-theme-i="${i}" class="${S.theme===i?"on":""}">${x[0]}</button>`+(S.theme===i?go:"")).join("")}</div>`:`<p class="mute">Só é possível fazer testes temáticos na Categoria B.${go}</p>`}</div>`;
 }
 
+/* ---------- minijogo: cedência de passagem ---------- */
+// ângulos em graus no ecrã: 0 direita, 90 baixo, 180 esquerda, 270 cima
+const CV=(a,d=1)=>[Math.cos(a*Math.PI/180)*d,Math.sin(a*Math.PI/180)*d];
+const cp=v=>v.map(n=>Math.round(n*10)/10).join(" ");
+// ponto da faixa (circula-se pela direita) num ramo: entrar=true para quem vem, false para quem sai
+const lane=(a,d,entrar)=>{const u=CV(a),h=entrar?[-u[0],-u[1]]:u;return [u[0]*d-h[1]*17,u[1]*d+h[0]*17]};
+function turn(from,to,d=88){
+ const s=lane(from,d,true),i=lane(from,46,true),o=lane(to,46,false),e=lane(to,330,false),u=CV(from),w=CV(to),det=u[0]*w[1]-u[1]*w[0];
+ let c=[(i[0]+o[0])/2,(i[1]+o[1])/2];
+ if(Math.abs(det)>.2){const t=((o[0]-i[0])*w[1]-(o[1]-i[1])*w[0])/det;c=[i[0]+u[0]*t,i[1]+u[1]*t]}
+ return `M${cp(s)}L${cp(i)}Q${cp(c)} ${cp(o)}L${cp(e)}`;
+}
+// J: cruzamento/entroncamento; V: veículo [tipo, origem, destino, extras]
+const V=(t,f,to,x)=>({t,f,to,p:turn(f,to,x&&x.d),...x});
+const J=(n,r,arms,v,after,x)=>({n,r,k:"j",arms,v,after,...x});
+const R="Sem sinalização, cede-se a passagem a quem vem pela direita.";
+const EXIT=(n,z,what)=>J(n,`Quem sai de ${what} cede a passagem a todos, mesmo a quem estaria à sua esquerda.`,[0,180,90],[V("car",180,0),V("van",90,180,{d:100})],[[0,1]],{zone:[90,z]});
+// dois veículos frente a frente; o 0 (vem da esquerda) e o 1 (vem da direita), cada um na sua mão
+const N=(n,r,first,o={})=>{const y=o.thin?0:17,x=o.bays?60:112;return {n,r,k:"n",after:[[first,1-first]],...o,v:[
+ {t:o.a||"car",p:`M${-x} ${y}L330 ${y}`,note:o.na},{t:o.b||"car",p:`M${x} ${-y}L-330 ${-y}`,note:o.nb}]}};
+const ROT=(n,r,a,b,after,x)=>({n,r,k:"r",arms:[0,90,180,270],v:[a,b],after,...x});
+// já na rotunda (ângulo 160, sai à direita) e a entrar por baixo
+const inside=t=>({t,p:"M-56 20Q-45 58 0 60Q42 58 56 22Q62 17 90 17L330 17"});
+const entering=t=>({t,p:"M17 112L17 80Q19 60 42 43Q60 22 58 0Q55-42 18-57Q-17-66-17-90L-17-330"});
+const CASES=[
+ J("Cruzamento simples",R,[0,90,180,270],[V("car",90,270),V("car",0,180)],[[1,0]]),
+ J("Entroncamento",R,[0,180,90],[V("car",180,0),V("car",90,180)],[[1,0]]),
+ J("Três carros em cadeia",R,[0,90,180,270],[V("car",180,0),V("car",90,270),V("car",0,180)],[[2,1],[1,0]]),
+ J("Entroncamento oblíquo",R,[340,160,55],[V("car",160,340),V("van",55,160)],[[1,0]]),
+ J("Cruzamento enviesado",R,[20,110,200,290],[V("car",110,290),V("truck",20,200)],[[1,0]]),
+ J("Largo com cinco saídas",R,[270,342,54,126,198],[V("car",126,342,{d:104}),V("car",54,198,{d:104}),V("car",342,126,{d:104})],[[2,1],[1,0]]),
+ J("Pergunta de exame: A, B, C e tu (D)","D passa depois de C e antes de A: cede a C (à direita), não cede a A. B vira à direita sem se cruzar com A e é quem não tem ninguém a travá-lo.",[0,90,180,270],[V("car",180,0,{l:"A"}),V("car",270,180,{l:"B"}),V("car",0,180,{l:"C",to:180}),V("car",90,270,{l:"D"})],[[1,2],[2,3],[3,0]]),
+ J("Quatro carros, todos em frente","O Código não define quem começa. Na prática, um avança com bom senso e os restantes seguem a regra da direita. O primeiro é à tua escolha.",[0,90,180,270],[V("car",90,270),V("car",0,180),V("car",270,90),V("car",180,0)],[],{cycle:true}),
+ EXIT("Saída de parque de estacionamento","park","um parque de estacionamento"),
+ EXIT("Saída de posto de combustível","fuel","um posto de combustível"),
+ EXIT("Saída de um prédio","house","um prédio"),
+ EXIT("Saída de caminho particular","dirt","um caminho particular"),
+ {n:"Entrada na autoestrada",r:"Quem entra numa autoestrada (ou via reservada) pelo ramo de acesso cede a passagem.",k:"m",v:[{t:"car",p:"M-130 17L330 17"},{t:"car",p:"M-112 112C-60 75-30 20 40 17L330 17",b:"l"}],after:[[0,1]]},
+ {n:"Ambulância a entrar na autoestrada",r:"Mesmo em marcha de urgência, quem entra na autoestrada pelo ramo de acesso perde a prioridade.",k:"m",v:[{t:"truck",p:"M-130 17L330 17"},{t:"amb",p:"M-112 112C-60 75-30 20 40 17L330 17",b:"l"}],after:[[0,1]]},
+ ROT("Entrada na rotunda","Quem entra na rotunda cede a passagem a quem já lá circula.",inside("car"),entering("car"),[[0,1]]),
+ ROT("Carroça dentro da rotunda","Ao entrar numa rotunda, o veículo a motor cede até a veículos de tração animal.",inside("cart"),entering("car"),[[0,1]]),
+ ROT("Ambulância a entrar na rotunda","Em marcha de urgência, tem prioridade mesmo a entrar na rotunda.",inside("car"),entering("amb"),[[1,0]]),
+ J("Saída de passagem de nível","Quem sai de uma passagem de nível tem prioridade sobre todos, incluindo veículos em urgência.",[0,90,180,270],[V("car",90,270,{d:84}),V("amb",0,180)],[[0,1]],{rail:90}),
+ J("Coluna militar","Cede-se a passagem a colunas militares ou militarizadas, mesmo vindas da esquerda.",[0,90,180,270],[V("car",90,270),V("army",180,0),{t:"army",p:turn(180,0,134),l:"B",with:1}],[[1,0]]),
+ J("Escolta policial","Cede-se a passagem a escoltas policiais, mesmo vindas da esquerda.",[0,90,180,270],[V("police",180,0),V("car",90,270),V("car",0,90)],[[0,2],[2,1]]),
+ J("Elétrico pela esquerda","Veículos sobre carris têm prioridade nos cruzamentos e entroncamentos, mesmo vindos da esquerda.",[0,90,180,270],[V("car",90,270),V("tram",180,0,{d:100})],[[1,0]],{tram:true}),
+ J("Ciclista numa passagem assinalada","Os condutores cedem a passagem aos ciclistas nas passagens para velocípedes.",[0,90,180,270],[V("car",90,270),V("bike",180,0,{d:70})],[[1,0]],{bikeway:true}),
+ J("Ciclista com um carro à direita","O ciclista não cede por ser um veículo a motor, mas cede a quem vem pela sua direita.",[0,90,180,270],[V("bike",180,0),V("car",90,270)],[[1,0]]),
+ J("Ciclista vindo da direita","O ciclista vem pela direita do carro, por isso passa primeiro.",[0,90,180,270],[V("car",90,270),V("bike",0,180)],[[1,0]]),
+ J("Ciclista e carroça","O ciclista cede também aos veículos sem motor que venham pela direita.",[0,90,180,270],[V("bike",180,0),V("cart",90,270)],[[1,0]]),
+ J("Carroça pela direita","Os veículos a motor têm prioridade sobre os de tração animal, mesmo vindos da direita destes.",[0,90,180,270],[V("car",90,270),V("cart",0,180)],[[0,1]]),
+ J("Carro a sair do parque e uma carroça","A sair de um parque, posto ou propriedade particular, o veículo a motor cede também à carroça.",[0,180,90],[V("cart",180,0),V("car",90,180,{d:100})],[[0,1]],{zone:[90,"park"]}),
+ J("Carroça e sinal de cedência","Com sinal de cedência, o veículo a motor cede também à carroça.",[0,90,180,270],[V("car",90,270),V("cart",180,0)],[[1,0]],{signs:{90:"b1"}}),
+ J("Autocarro a arrancar na localidade","Dentro das localidades, cede-se ao transporte público que sinaliza que vai retomar a marcha.",[0,180],[V("car",180,0,{d:130}),{t:"bus",p:"M-40 46C0 46 20 17 70 17L330 17",b:"l"}],[[1,0]],{town:"Dentro da localidade",stop:true}),
+ J("Autocarro a arrancar fora da localidade","Fora das localidades o autocarro não tem essa prioridade: quem sai da paragem cede.",[0,180],[V("car",180,0,{d:130}),{t:"bus",p:"M-40 46C0 46 20 17 70 17L330 17",b:"l"}],[[0,1]],{town:"Fora da localidade",stop:true,rural:true}),
+ J("Ambulância pela esquerda","Veículos em marcha de urgência, devidamente assinalada, têm prioridade sobre todos.",[0,90,180,270],[V("amb",180,0),V("car",90,270),V("car",0,90)],[[0,2],[2,1]]),
+ J("Bombeiros num STOP","Mantêm a prioridade num sinal B2. Têm de parar, mas não têm de esperar que o cruzamento fique livre.",[0,90,180,270],[V("fire",90,270),V("car",180,0)],[[0,1]],{signs:{90:"b2"}}),
+ J("Ambulância com cedência (B1)","Em urgência, mantém a prioridade apesar do sinal B1.",[0,90,180,270],[V("amb",90,270),V("car",0,180)],[[0,1]],{signs:{90:"b1"}}),
+ J("Ambulância com vermelho","Em urgência, pode avançar com o vermelho depois de parar, sem esperar pelo verde.",[0,90,180,270],[V("amb",90,270),V("car",180,0)],[[0,1]],{signs:{90:"red",180:"green"}}),
+ J("Ambulância a sair de um posto","Em urgência, tem prioridade mesmo a sair de postos, parques, prédios ou caminhos particulares.",[0,180,90],[V("car",180,0),V("amb",90,180,{d:100})],[[1,0]],{zone:[90,"fuel"]}),
+ J("Cedência (B1) numa via com prioridade","Com o B1, cedes a quem se cruza contigo, mesmo que venha pela esquerda.",[0,90,180,270],[V("car",90,270),V("car",180,0)],[[1,0]],{signs:{90:"b1"}}),
+ J("STOP com trânsito dos dois lados","No B2 paras sempre e cedes a todos os que se cruzam contigo.",[0,90,180,270],[V("car",90,180),V("car",180,0),V("truck",0,180)],[[1,0],[2,0]],{signs:{90:"b2"}}),
+ J("Cedência sem cruzar trajetórias","Com B1 ou B2 só cedes a quem cruza o teu caminho. Quem vira à direita sem se cruzar não tem de esperar.",[0,90,180,270],[V("car",90,0),V("car",0,180),V("van",270,90)],[[1,2]],{signs:{90:"b1",270:"b1"}}),
+ N("Obstáculo num só lado","Cede quem tem o obstáculo na sua faixa. Se o veículo tiver mais de 2 m de largura ou 8 m de comprimento, reduz e, se preciso, para.",1,{obs:[1]}),
+ N("Obstáculos dos dois lados","Cede quem chegar em último lugar.",0,{obs:[0,1],na:"chegou 1.º",nb:"chegou 2.º"}),
+ N("Via estreita","Numa via estreita por natureza, cede quem chegar em último lugar.",1,{thin:true,na:"chegou 2.º",nb:"chegou 1.º"}),
+ N("Obstáculo numa subida forte","Em via de forte inclinação, cede o veículo que desce.",0,{obs:[0,1],slope:1,na:"a subir",nb:"a descer"}),
+ N("Marcha atrás: distâncias diferentes","Recua quem estiver mais perto do local onde o cruzamento é possível.",0,{thin:true,bays:[90,30],na:"60 m do refúgio",nb:"10 m do refúgio"}),
+ N("Marcha atrás: ligeiro e pesado","Com distâncias iguais, o ligeiro recua perante o pesado.",1,{thin:true,bays:[80,80],b:"truck",na:"ligeiro",nb:"pesado"}),
+ N("Marcha atrás: dois pesados","Com distâncias iguais, o pesado de mercadorias recua perante o pesado de passageiros.",0,{thin:true,bays:[80,80],a:"bus",b:"truck",na:"passageiros",nb:"mercadorias"}),
+ N("Marcha atrás: com reboque","Com distâncias iguais, qualquer veículo sozinho recua perante um conjunto de veículos.",1,{thin:true,bays:[80,80],b:"trailer",nb:"com reboque"}),
+ N("Marcha atrás: mesma categoria","Na mesma categoria e com distâncias iguais, recua o que vai a subir.",1,{thin:true,bays:[80,80],slope:1,na:"a subir",nb:"a descer"}),
+ N("Marcha atrás: mais fácil para quem desce","Recua quem sobe, salvo se a manobra for manifestamente mais fácil para quem desce. É o caso.",0,{thin:true,bays:[80,80],slope:1,na:"a subir",nb:"a descer, fácil recuar"})
+];// casos 49 a 150, gerados e verificados contra as regras de prioridade
+CASES.push(
+{"n":"Regra da direita (cruzamento): camião, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"truck","f":270,"to":90,"p":"M-17 -96L-17 -46Q-17 0 -17 46L-17 330"},{"t":"car","f":180,"to":90,"p":"M-88 17L-46 17Q-17 17 -17 46L-17 330"}],"after":[[1,0]],"r":"A cede a B: B vem pela direita. A segue em frente, B vira à direita."},
+{"n":"Regra da direita (cruzamento): carro, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"car","f":270,"to":0,"p":"M-17 -88L-17 -46Q-17 17 46 17L330 17"},{"t":"van","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A vem pela direita. A vira à esquerda, B vira à esquerda."},
+{"n":"Regra da direita (entroncamento): carro, carrinha","k":"j","arms":[0,180,90],"v":[{"t":"car","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"van","f":90,"to":0,"p":"M17 88L17 46Q17 17 46 17L330 17"}],"after":[[1,0]],"r":"A cede a B: B vem pela direita. A segue em frente, B vira à direita."},
+{"n":"Regra da direita (entroncamento oblíquo): carro, carrinha","k":"j","arms":[340,160,55],"v":[{"t":"car","f":55,"to":160,"p":"M64.4 62.3L40.3 27.9Q6.4 -20.4 -49 -0.2L-315.9 96.9"},{"t":"van","f":160,"to":340,"p":"M-76.9 46.1L-37.4 31.7Q5.8 16 49 0.2L315.9 -96.9"}],"after":[[0,1]],"r":"B cede a A: A vem pela direita. A vira à esquerda, B segue em frente."},
+{"n":"Regra da direita (cruzamento enviesado): carro, carro","k":"j","arms":[20,110,200,290],"v":[{"t":"car","f":110,"to":200,"p":"M-14.1 88.5L0.2 49Q21.8 -10.2 -37.4 -31.7L-304.3 -128.8"},{"t":"car","f":200,"to":20,"p":"M-88.5 -14.1L-49 0.2Q-5.8 16 37.4 31.7L304.3 128.8"}],"after":[[0,1]],"r":"B cede a A: A vem pela direita. A vira à esquerda, B segue em frente."},
+{"n":"Regra da direita (largo): carro, autocarro, autocarro","k":"j","arms":[270,342,54,126,198],"v":[{"t":"car","f":54,"to":270,"p":"M74.9 74.1L40.8 27.2Q17 -5.5 17 -46L17 -330"},{"t":"bus","f":126,"to":342,"p":"M-47.4 94.1L-13.3 47.2Q10.5 14.5 49 2L319.1 -85.8"},{"t":"bus","f":342,"to":270,"p":"M93.7 -48.3L38.5 -30.4Q17 -23.4 17 -46L17 -330"}],"after":[[0,1],[2,0]],"r":"B cede a A: A vem pela direita. A cede a C: C vem pela direita. A vira à direita, B vira à direita, C vira à direita."},
+{"n":"Regra da direita (cruzamento): camião, camião, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"truck","f":0,"to":180,"p":"M96 -17L46 -17Q0 -17 -46 -17L-330 -17"},{"t":"truck","f":180,"to":0,"p":"M-96 17L-46 17Q0 17 46 17L330 17"},{"t":"car","f":90,"to":180,"p":"M17 88L17 46Q17 -17 -46 -17L-330 -17"}],"after":[[0,2],[2,1]],"r":"C cede a A: A vem pela direita. B cede a C: C vem pela direita. A segue em frente, B segue em frente, C vira à esquerda."},
+{"n":"Cedência B1 (cruzamento): carro, carro, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"car","f":270,"to":90,"p":"M-17 -88L-17 -46Q-17 0 -17 46L-17 330"},{"t":"car","f":90,"to":270,"p":"M17 88L17 46Q17 0 17 -46L17 -330"},{"t":"car","f":0,"to":180,"p":"M88 -17L46 -17Q0 -17 -46 -17L-330 -17"}],"signs":{"90":"b1","270":"b1"},"after":[[2,0],[2,1]],"r":"A cede a C: A tem sinal de cedência (B1). B cede a C: B tem sinal de cedência (B1). A segue em frente, B segue em frente, C segue em frente."},
+{"n":"Cedência B1 (entroncamento): carrinha, carro","k":"j","arms":[0,180,90],"v":[{"t":"van","f":90,"to":0,"p":"M17 88L17 46Q17 17 46 17L330 17"},{"t":"car","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"}],"signs":{"90":"b1"},"after":[[1,0]],"r":"A cede a B: A tem sinal de cedência (B1). A vira à direita, B segue em frente."},
+{"n":"Cedência B1 (entroncamento oblíquo): autocarro, carro, carrinha","k":"j","arms":[340,160,55],"v":[{"t":"bus","f":55,"to":160,"p":"M69 68.9L40.3 27.9Q6.4 -20.4 -49 -0.2L-315.9 96.9"},{"t":"car","f":160,"to":340,"p":"M-76.9 46.1L-37.4 31.7Q5.8 16 49 0.2L315.9 -96.9"},{"t":"van","f":340,"to":160,"p":"M76.9 -46.1L37.4 -31.7Q-5.8 -16 -49 -0.2L-315.9 96.9"}],"signs":{"55":"b1"},"after":[[1,0],[2,0]],"r":"A cede a B: A tem sinal de cedência (B1). A cede a C: A tem sinal de cedência (B1). A vira à esquerda, B segue em frente, C segue em frente."},
+{"n":"Cedência B1 (cruzamento enviesado): carro, carro, carro","k":"j","arms":[20,110,200,290],"v":[{"t":"car","f":200,"to":290,"p":"M-88.5 -14.1L-49 0.2Q10.2 21.8 31.7 -37.4L128.8 -304.3"},{"t":"car","f":290,"to":110,"p":"M14.1 -88.5L-0.2 -49Q-16 -5.8 -31.7 37.4L-128.8 304.3"},{"t":"car","f":110,"to":290,"p":"M-14.1 88.5L0.2 49Q16 5.8 31.7 -37.4L128.8 -304.3"}],"signs":{"20":"b1","200":"b1"},"after":[[1,0],[2,0]],"r":"A cede a B: A tem sinal de cedência (B1). A cede a C: A tem sinal de cedência (B1). A vira à esquerda, B segue em frente, C segue em frente."},
+{"n":"STOP (cruzamento): camião, carro, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"truck","f":180,"to":270,"p":"M-96 17L-46 17Q17 17 17 -46L17 -330"},{"t":"car","f":90,"to":270,"p":"M17 88L17 46Q17 0 17 -46L17 -330"},{"t":"car","f":270,"to":90,"p":"M-17 -88L-17 -46Q-17 0 -17 46L-17 330"}],"signs":{"0":"b2","180":"b2"},"after":[[1,0],[2,0]],"r":"A cede a B: A tem STOP (B2). A cede a C: A tem STOP (B2). A vira à esquerda, B segue em frente, C segue em frente."},
+{"n":"STOP (entroncamento): autocarro, carrinha","k":"j","arms":[0,180,90],"v":[{"t":"bus","f":90,"to":180,"p":"M17 96L17 46Q17 -17 -46 -17L-330 -17"},{"t":"van","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"}],"signs":{"90":"b2"},"after":[[1,0]],"r":"A cede a B: A tem STOP (B2). A vira à esquerda, B segue em frente."},
+{"n":"STOP (cruzamento): camião, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"truck","f":180,"to":0,"p":"M-96 17L-46 17Q0 17 46 17L330 17"},{"t":"car","f":270,"to":0,"p":"M-17 -88L-17 -46Q-17 17 46 17L330 17"}],"signs":{"0":"b2","180":"b2"},"after":[[1,0]],"r":"A cede a B: A tem STOP (B2). A segue em frente, B vira à esquerda."},
+{"n":"STOP (cruzamento enviesado): autocarro, carro","k":"j","arms":[20,110,200,290],"v":[{"t":"bus","f":290,"to":110,"p":"M16.9 -96L-0.2 -49Q-16 -5.8 -31.7 37.4L-128.8 304.3"},{"t":"car","f":20,"to":110,"p":"M88.5 14.1L49 -0.2Q-10.2 -21.8 -31.7 37.4L-128.8 304.3"}],"signs":{"110":"b2","290":"b2"},"after":[[1,0]],"r":"A cede a B: A tem STOP (B2). A segue em frente, B vira à esquerda."},
+{"n":"INEM (cruzamento): ambulância, carro, camião","k":"j","arms":[0,90,180,270],"v":[{"t":"amb","f":90,"to":180,"p":"M17 88L17 46Q17 -17 -46 -17L-330 -17"},{"t":"car","f":180,"to":270,"p":"M-88 17L-46 17Q17 17 17 -46L17 -330"},{"t":"truck","f":270,"to":90,"p":"M-17 -96L-17 -46Q-17 0 -17 46L-17 330"}],"after":[[0,1],[0,2],[1,2]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. C cede a B: B vem pela direita. A vira à esquerda, B vira à esquerda, C segue em frente."},
+{"n":"INEM (entroncamento): ambulância, autocarro, autocarro","k":"j","arms":[0,180,90],"v":[{"t":"amb","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"bus","f":90,"to":180,"p":"M17 96L17 46Q17 -17 -46 -17L-330 -17"},{"t":"bus","f":0,"to":90,"p":"M96 -17L46 -17Q-17 -17 -17 46L-17 330"}],"after":[[0,1],[0,2],[2,1]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. B cede a C: C vem pela direita. A segue em frente, B vira à esquerda, C vira à esquerda."},
+{"n":"INEM (entroncamento oblíquo): ambulância, carro","k":"j","arms":[340,160,55],"v":[{"t":"amb","f":160,"to":340,"p":"M-76.9 46.1L-37.4 31.7Q5.8 16 49 0.2L315.9 -96.9"},{"t":"car","f":340,"to":55,"p":"M76.9 -46.1L37.4 -31.7Q-26.6 -8.4 12.5 47.4L175.4 280.1"}],"after":[[0,1]],"r":"B cede a A: A segue em urgência. A segue em frente, B vira à esquerda."},
+{"n":"INEM (cruzamento enviesado): ambulância, carro","k":"j","arms":[20,110,200,290],"v":[{"t":"amb","f":20,"to":110,"p":"M88.5 14.1L49 -0.2Q-10.2 -21.8 -31.7 37.4L-128.8 304.3"},{"t":"car","f":200,"to":20,"p":"M-88.5 -14.1L-49 0.2Q-5.8 16 37.4 31.7L304.3 128.8"}],"signs":{"20":"b1","200":"b1"},"after":[[0,1]],"r":"B cede a A: A segue em urgência. A vira à esquerda, B segue em frente."},
+{"n":"Bombeiros (cruzamento): bombeiros, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"fire","f":180,"to":0,"p":"M-96 17L-46 17Q0 17 46 17L330 17"},{"t":"car","f":90,"to":0,"p":"M17 88L17 46Q17 17 46 17L330 17"}],"after":[[0,1]],"r":"B cede a A: A segue em urgência. A segue em frente, B vira à direita."},
+{"n":"Bombeiros (entroncamento): bombeiros, carro","k":"j","arms":[0,180,90],"v":[{"t":"fire","f":90,"to":180,"p":"M17 96L17 46Q17 -17 -46 -17L-330 -17"},{"t":"car","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A segue em urgência. A vira à esquerda, B vira à esquerda."},
+{"n":"Bombeiros (entroncamento oblíquo): bombeiros, carro, carrinha","k":"j","arms":[340,160,55],"v":[{"t":"fire","f":160,"to":340,"p":"M-84.4 48.8L-37.4 31.7Q5.8 16 49 0.2L315.9 -96.9"},{"t":"car","f":55,"to":340,"p":"M64.4 62.3L40.3 27.9Q26.6 8.4 49 0.2L315.9 -96.9"},{"t":"van","f":340,"to":55,"p":"M76.9 -46.1L37.4 -31.7Q-26.6 -8.4 12.5 47.4L175.4 280.1"}],"after":[[0,1],[0,2]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. A segue em frente, B vira à direita, C vira à esquerda."},
+{"n":"Bombeiros (cruzamento enviesado): bombeiros, carrinha","k":"j","arms":[20,110,200,290],"v":[{"t":"fire","f":20,"to":110,"p":"M96 16.9L49 -0.2Q-10.2 -21.8 -31.7 37.4L-128.8 304.3"},{"t":"van","f":290,"to":110,"p":"M14.1 -88.5L-0.2 -49Q-16 -5.8 -31.7 37.4L-128.8 304.3"}],"signs":{"20":"b2","200":"b2"},"after":[[0,1]],"r":"B cede a A: A segue em urgência. A vira à esquerda, B segue em frente."},
+{"n":"Bombeiros (largo): bombeiros, autocarro, carro","k":"j","arms":[270,342,54,126,198],"v":[{"t":"fire","f":270,"to":54,"p":"M-17 -104L-17 -46Q-17 5.5 13.3 47.2L180.2 277"},{"t":"bus","f":126,"to":342,"p":"M-47.4 94.1L-13.3 47.2Q10.5 14.5 49 2L319.1 -85.8"},{"t":"car","f":54,"to":198,"p":"M74.9 74.1L40.8 27.2Q10.5 -14.5 -38.5 -30.4L-308.6 -118.1"}],"after":[[0,1],[0,2],[2,1]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. B cede a C: C vem pela direita. A vira à esquerda, B vira à direita, C vira à esquerda."},
+{"n":"Bombeiros (cruzamento): bombeiros, autocarro, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"fire","f":90,"to":180,"p":"M17 96L17 46Q17 -17 -46 -17L-330 -17"},{"t":"bus","f":180,"to":270,"p":"M-96 17L-46 17Q17 17 17 -46L17 -330"},{"t":"car","f":270,"to":90,"p":"M-17 -88L-17 -46Q-17 0 -17 46L-17 330"}],"signs":{"90":"b2","270":"b2"},"after":[[0,1],[0,2],[1,2]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. C cede a B: C tem STOP (B2). A vira à esquerda, B vira à esquerda, C segue em frente."},
+{"n":"Polícia em urgência (cruzamento): polícia, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"police","urg":1,"note":"urgência","f":0,"to":270,"p":"M88 -17L46 -17Q17 -17 17 -46L17 -330"},{"t":"car","f":180,"to":270,"p":"M-88 17L-46 17Q17 17 17 -46L17 -330"}],"after":[[0,1]],"r":"B cede a A: A segue em urgência. A vira à direita, B vira à esquerda."},
+{"n":"Polícia em urgência (cruzamento): polícia, carrinha, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"police","urg":1,"note":"urgência","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"},{"t":"van","f":90,"to":270,"p":"M17 88L17 46Q17 0 17 -46L17 -330"},{"t":"van","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"}],"after":[[0,1],[0,2],[1,2]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. C cede a B: B vem pela direita. A vira à esquerda, B segue em frente, C segue em frente."},
+{"n":"Polícia em urgência (entroncamento): polícia, camião","k":"j","arms":[0,180,90],"v":[{"t":"police","urg":1,"note":"urgência","f":90,"to":180,"p":"M17 88L17 46Q17 -17 -46 -17L-330 -17"},{"t":"truck","f":0,"to":90,"p":"M96 -17L46 -17Q-17 -17 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A segue em urgência. A vira à esquerda, B vira à esquerda."},
+{"n":"Polícia em urgência (entroncamento oblíquo): polícia, carro","k":"j","arms":[340,160,55],"v":[{"t":"police","urg":1,"note":"urgência","f":55,"to":160,"p":"M64.4 62.3L40.3 27.9Q6.4 -20.4 -49 -0.2L-315.9 96.9"},{"t":"car","f":340,"to":160,"p":"M76.9 -46.1L37.4 -31.7Q-5.8 -16 -49 -0.2L-315.9 96.9"}],"after":[[0,1]],"r":"B cede a A: A segue em urgência. A vira à esquerda, B segue em frente."},
+{"n":"Escolta policial (cruzamento): polícia, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"police","note":"escolta","f":180,"to":270,"p":"M-88 17L-46 17Q17 17 17 -46L17 -330"},{"t":"car","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A é coluna ou escolta. A vira à esquerda, B vira à esquerda."},
+{"n":"Escolta policial (cruzamento): polícia, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"police","note":"escolta","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"},{"t":"van","f":270,"to":0,"p":"M-17 -88L-17 -46Q-17 17 46 17L330 17"}],"after":[[0,1]],"r":"B cede a A: A é coluna ou escolta. A vira à esquerda, B vira à esquerda."},
+{"n":"Escolta policial (entroncamento): polícia, carro","k":"j","arms":[0,180,90],"v":[{"t":"police","note":"escolta","f":180,"to":90,"p":"M-88 17L-46 17Q-17 17 -17 46L-17 330"},{"t":"car","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A é coluna ou escolta. A vira à direita, B vira à esquerda."},
+{"n":"Escolta policial (entroncamento oblíquo): polícia, carrinha, carro","k":"j","arms":[340,160,55],"v":[{"t":"police","note":"escolta","f":340,"to":55,"p":"M76.9 -46.1L37.4 -31.7Q-26.6 -8.4 12.5 47.4L175.4 280.1"},{"t":"van","f":55,"to":160,"p":"M64.4 62.3L40.3 27.9Q6.4 -20.4 -49 -0.2L-315.9 96.9"},{"t":"car","f":160,"to":340,"p":"M-76.9 46.1L-37.4 31.7Q5.8 16 49 0.2L315.9 -96.9"}],"after":[[0,1],[0,2],[1,2]],"r":"B cede a A: A é coluna ou escolta. C cede a A: A é coluna ou escolta. C cede a B: B vem pela direita. A vira à esquerda, B vira à esquerda, C segue em frente."},
+{"n":"Coluna militar (cruzamento): coluna militar, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"army","f":0,"to":180,"p":"M88 -17L46 -17Q0 -17 -46 -17L-330 -17"},{"t":"van","f":270,"to":90,"p":"M-17 -88L-17 -46Q-17 0 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A é coluna ou escolta. A segue em frente, B segue em frente."},
+{"n":"Coluna militar (cruzamento): coluna militar, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"army","f":0,"to":180,"p":"M88 -17L46 -17Q0 -17 -46 -17L-330 -17"},{"t":"car","f":270,"to":90,"p":"M-17 -88L-17 -46Q-17 0 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A é coluna ou escolta. A segue em frente, B segue em frente."},
+{"n":"Coluna militar (entroncamento): coluna militar, carro, camião","k":"j","arms":[0,180,90],"v":[{"t":"army","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"},{"t":"car","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"truck","f":90,"to":180,"p":"M17 96L17 46Q17 -17 -46 -17L-330 -17"}],"after":[[0,1],[0,2],[2,1]],"r":"B cede a A: A é coluna ou escolta. C cede a A: A é coluna ou escolta. B cede a C: C vem pela direita. A vira à esquerda, B segue em frente, C vira à esquerda."},
+{"n":"Coluna militar (entroncamento oblíquo): coluna militar, carro, carro","k":"j","arms":[340,160,55],"v":[{"t":"army","f":160,"to":340,"p":"M-76.9 46.1L-37.4 31.7Q5.8 16 49 0.2L315.9 -96.9"},{"t":"car","f":340,"to":55,"p":"M76.9 -46.1L37.4 -31.7Q-26.6 -8.4 12.5 47.4L175.4 280.1"},{"t":"car","f":55,"to":160,"p":"M64.4 62.3L40.3 27.9Q6.4 -20.4 -49 -0.2L-315.9 96.9"}],"after":[[0,1],[0,2],[1,2]],"r":"B cede a A: A é coluna ou escolta. C cede a A: A é coluna ou escolta. C cede a B: B vem pela direita. A segue em frente, B vira à esquerda, C vira à esquerda."},
+{"n":"Coluna militar (cruzamento enviesado): coluna militar, carro","k":"j","arms":[20,110,200,290],"v":[{"t":"army","f":290,"to":110,"p":"M14.1 -88.5L-0.2 -49Q-16 -5.8 -31.7 37.4L-128.8 304.3"},{"t":"car","f":110,"to":200,"p":"M-14.1 88.5L0.2 49Q21.8 -10.2 -37.4 -31.7L-304.3 -128.8"}],"after":[[0,1]],"r":"B cede a A: A é coluna ou escolta. A segue em frente, B vira à esquerda."},
+{"n":"Elétrico (cruzamento): elétrico, carro, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"tram","f":90,"to":270,"p":"M17 96L17 46Q17 0 17 -46L17 -330"},{"t":"car","f":0,"to":270,"p":"M88 -17L46 -17Q17 -17 17 -46L17 -330"},{"t":"van","f":270,"to":0,"p":"M-17 -88L-17 -46Q-17 17 46 17L330 17"}],"after":[[0,1],[0,2]],"r":"B cede a A: A circula sobre carris. C cede a A: A circula sobre carris. A segue em frente, B vira à direita, C vira à esquerda.","tram":false},
+{"n":"Elétrico (entroncamento): elétrico, carro","k":"j","arms":[0,180,90],"v":[{"t":"tram","f":90,"to":180,"p":"M17 96L17 46Q17 -17 -46 -17L-330 -17"},{"t":"car","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A circula sobre carris. A vira à esquerda, B vira à esquerda.","tram":false},
+{"n":"Elétrico (cruzamento): elétrico, autocarro","k":"j","arms":[0,90,180,270],"v":[{"t":"tram","f":90,"to":270,"p":"M17 96L17 46Q17 0 17 -46L17 -330"},{"t":"bus","f":0,"to":90,"p":"M96 -17L46 -17Q-17 -17 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A circula sobre carris. A segue em frente, B vira à esquerda.","tram":false},
+{"n":"Ciclista (cruzamento): ciclista, camião","k":"j","arms":[0,90,180,270],"v":[{"t":"bike","f":270,"to":90,"p":"M-17 -88L-17 -46Q-17 0 -17 46L-17 330"},{"t":"truck","f":180,"to":270,"p":"M-96 17L-46 17Q17 17 17 -46L17 -330"}],"after":[[1,0]],"r":"A cede a B: B vem pela direita. A segue em frente, B vira à esquerda."},
+{"n":"Ciclista (cruzamento): ciclista, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"bike","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"van","f":270,"to":90,"p":"M-17 -88L-17 -46Q-17 0 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A vem pela direita. A segue em frente, B segue em frente."},
+{"n":"Ciclista (entroncamento): ciclista, carroça","k":"j","arms":[0,180,90],"v":[{"t":"bike","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"cart","f":90,"to":0,"p":"M17 88L17 46Q17 17 46 17L330 17"}],"after":[[1,0]],"r":"A cede a B: B vem pela direita. A segue em frente, B vira à direita."},
+{"n":"Carroça (cruzamento): carroça, autocarro","k":"j","arms":[0,90,180,270],"v":[{"t":"cart","f":270,"to":90,"p":"M-17 -88L-17 -46Q-17 0 -17 46L-17 330"},{"t":"bus","f":90,"to":180,"p":"M17 96L17 46Q17 -17 -46 -17L-330 -17"}],"after":[[1,0]],"r":"A cede a B: B é um veículo a motor e passa antes da carroça. A segue em frente, B vira à esquerda."},
+{"n":"Carroça (cruzamento): carroça, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"cart","f":180,"to":270,"p":"M-88 17L-46 17Q17 17 17 -46L17 -330"},{"t":"van","f":270,"to":0,"p":"M-17 -88L-17 -46Q-17 17 46 17L330 17"}],"after":[[1,0]],"r":"A cede a B: B é um veículo a motor e passa antes da carroça. A vira à esquerda, B vira à esquerda."},
+{"n":"Saída de parque (entroncamento): carroça, camião","k":"j","arms":[0,180,90],"v":[{"t":"cart","f":90,"to":0,"p":"M17 88L17 46Q17 17 46 17L330 17"},{"t":"truck","f":180,"to":0,"p":"M-96 17L-46 17Q0 17 46 17L330 17"}],"zone":[90,"park"],"after":[[1,0]],"r":"A cede a B: A está a sair de um parque e cede a todos. A vira à direita, B segue em frente."},
+{"n":"Saída de posto (entroncamento): ciclista, ciclista","k":"j","arms":[0,180,90],"v":[{"t":"bike","f":90,"to":180,"p":"M17 88L17 46Q17 -17 -46 -17L-330 -17"},{"t":"bike","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"}],"zone":[90,"fuel"],"after":[[1,0]],"r":"A cede a B: A está a sair de um posto e cede a todos. A vira à esquerda, B segue em frente."},
+{"n":"Saída de prédio (entroncamento): carro, camião","k":"j","arms":[0,180,90],"v":[{"t":"car","f":90,"to":180,"p":"M17 88L17 46Q17 -17 -46 -17L-330 -17"},{"t":"truck","f":180,"to":0,"p":"M-96 17L-46 17Q0 17 46 17L330 17"}],"zone":[90,"house"],"after":[[1,0]],"r":"A cede a B: A está a sair de um prédio e cede a todos. A vira à esquerda, B segue em frente."},
+{"n":"Saída de caminho particular (entroncamento): carroça, camião, carro","k":"j","arms":[0,180,90],"v":[{"t":"cart","f":90,"to":180,"p":"M17 88L17 46Q17 -17 -46 -17L-330 -17"},{"t":"truck","f":0,"to":180,"p":"M96 -17L46 -17Q0 -17 -46 -17L-330 -17"},{"t":"car","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"}],"zone":[90,"dirt"],"after":[[1,0],[2,0]],"r":"A cede a B: A está a sair de um caminho particular e cede a todos. A cede a C: A está a sair de um caminho particular e cede a todos. A vira à esquerda, B segue em frente, C segue em frente."},
+{"n":"Passagem de nível (cruzamento): carro, carrinha, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"car","f":90,"to":270,"p":"M17 84L17 46Q17 0 17 -46L17 -330"},{"t":"van","f":270,"to":0,"p":"M-17 -88L-17 -46Q-17 17 46 17L330 17"},{"t":"car","f":0,"to":270,"p":"M88 -17L46 -17Q17 -17 17 -46L17 -330"}],"rail":90,"after":[[0,1],[0,2]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. C cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. A segue em frente, B vira à esquerda, C vira à direita."},
+{"n":"Passagem de nível (cruzamento): autocarro, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"bus","f":90,"to":180,"p":"M17 84L17 46Q17 -17 -46 -17L-330 -17"},{"t":"van","f":270,"to":180,"p":"M-17 -88L-17 -46Q-17 -17 -46 -17L-330 -17"}],"rail":90,"after":[[0,1]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. A vira à esquerda, B vira à direita."},
+{"n":"Passagem de nível (cruzamento): autocarro, ambulância, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"bus","f":90,"to":270,"p":"M17 84L17 46Q17 0 17 -46L17 -330"},{"t":"amb","f":180,"to":270,"p":"M-88 17L-46 17Q17 17 17 -46L17 -330"},{"t":"car","f":0,"to":180,"p":"M88 -17L46 -17Q0 -17 -46 -17L-330 -17"}],"rail":90,"after":[[0,1],[0,2],[1,2]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. C cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. C cede a B: B segue em urgência. A segue em frente, B vira à esquerda, C segue em frente."},
+{"n":"Passagem de nível (cruzamento): autocarro, ambulância","k":"j","arms":[0,90,180,270],"v":[{"t":"bus","f":90,"to":180,"p":"M17 84L17 46Q17 -17 -46 -17L-330 -17"},{"t":"amb","f":0,"to":180,"p":"M88 -17L46 -17Q0 -17 -46 -17L-330 -17"}],"rail":90,"after":[[0,1]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. A vira à esquerda, B segue em frente."},
+{"n":"Passagem de nível (cruzamento): carrinha, ambulância","k":"j","arms":[0,90,180,270],"v":[{"t":"van","f":90,"to":180,"p":"M17 84L17 46Q17 -17 -46 -17L-330 -17"},{"t":"amb","f":270,"to":90,"p":"M-17 -88L-17 -46Q-17 0 -17 46L-17 330"}],"rail":90,"after":[[0,1]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. A vira à esquerda, B segue em frente."},
+{"n":"Rotunda (4 saídas): camião e carro","r":"B (camião) cede a A (carro): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[0,90,180,270],"v":[{"t":"car","p":"M-53.8 21.7L-49.2 30.7L-43.1 38.8L-35.7 45.7L-27.2 51.2L-17.9 55.2L-8.1 57.4L2 58L12.1 56.7L21.7 53.8L30.7 49.2L38.8 43.1L45.7 35.7L51.2 27.2L53 23.6L90 17L330 17","ex":0},{"t":"truck","p":"M17 112L17 88L23.6 53L32.4 48.1L40.3 41.7L46.9 34.1L52.1 25.4L55.8 16L57.7 6.1L57.9 -4L56.3 -14L53 -23.6L48.1 -32.4L41.7 -40.3L34.1 -46.9L25.4 -52.1L16 -55.8L6.1 -57.7L-4 -57.9L-14 -56.3L-23.6 -53L-32.4 -48.1L-40.3 -41.7L-46.9 -34.1L-52.1 -25.4L-53 -23.6L-90 -17L-330 -17","ex":180}],"after":[[0,1]]},
+{"n":"Rotunda (4 saídas): carro e camião","r":"B (carro) cede a A (camião): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[0,90,180,270],"v":[{"t":"truck","p":"M53.8 -21.7L49.2 -30.7L43.1 -38.8L35.7 -45.7L27.2 -51.2L17.9 -55.2L8.1 -57.4L-2 -58L-12.1 -56.7L-21.7 -53.8L-30.7 -49.2L-38.8 -43.1L-45.7 -35.7L-51.2 -27.2L-55.2 -17.9L-57.4 -8.1L-58 2L-56.7 12.1L-53.8 21.7L-49.2 30.7L-43.1 38.8L-35.7 45.7L-27.2 51.2L-17.9 55.2L-8.1 57.4L2 58L12.1 56.7L21.7 53.8L30.7 49.2L38.8 43.1L45.7 35.7L51.2 27.2L53 23.6L90 17L330 17","ex":0},{"t":"car","p":"M-17 -112L-17 -88L-23.6 -53L-32.4 -48.1L-40.3 -41.7L-46.9 -34.1L-52.1 -25.4L-53 -23.6L-90 -17L-330 -17","ex":180}],"after":[[0,1]]},
+{"n":"Rotunda (3 saídas): carro e autocarro","r":"B (carro) cede a A (autocarro): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[30,150,270],"v":[{"t":"bus","p":"M53.8 -21.7L49.2 -30.7L43.1 -38.8L35.7 -45.7L27.2 -51.2L17.9 -55.2L8.1 -57.4L-2 -58L-12.1 -56.7L-21.7 -53.8L-30.7 -49.2L-38.8 -43.1L-45.7 -35.7L-51.2 -27.2L-55.2 -17.9L-57.4 -8.1L-58 2L-56.7 12.1L-53.8 21.7L-49.2 30.7L-43.1 38.8L-35.7 45.7L-27.2 51.2L-17.9 55.2L-8.1 57.4L2 58L12.1 56.7L21.7 53.8L30.7 49.2L34.1 46.9L69.4 59.7L277.3 179.7","ex":30},{"t":"car","p":"M-17 -112L-17 -88L-23.6 -53L-32.4 -48.1L-40.3 -41.7L-46.9 -34.1L-52.1 -25.4L-55.8 -16L-57.7 -6.1L-57.9 4L-57.7 6.1L-86.4 30.3L-294.3 150.3","ex":150}],"after":[[0,1]]},
+{"n":"Rotunda (5 saídas): camião e ciclista","r":"B (camião) cede a A (ciclista): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[270,342,54,126,198],"v":[{"t":"bike","p":"M-30.7 49.2L-21.7 53.8L-12.1 56.7L-2 58L8.1 57.4L17.9 55.2L27.2 51.2L35.7 45.7L43.1 38.8L49.2 30.7L53.8 21.7L56.7 12.1L57.7 6.1L90.8 -11.6L319.1 -85.8","ex":342},{"t":"truck","p":"M79.6 80.6L65.5 61.2L50.2 29L54.5 19.8L57.1 10.1L58 0L57.1 -10.1L54.5 -19.8L50.2 -29L44.4 -37.3L37.3 -44.4L29 -50.2L23.6 -53L17 -90L17 -330","ex":270}],"after":[[0,1]]},
+{"n":"Rotunda (4 saídas): autocarro e ciclista","r":"B (autocarro) cede a A (ciclista): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[0,90,180,270],"v":[{"t":"bike","p":"M-53.8 21.7L-49.2 30.7L-43.1 38.8L-35.7 45.7L-27.2 51.2L-17.9 55.2L-8.1 57.4L2 58L12.1 56.7L21.7 53.8L30.7 49.2L38.8 43.1L45.7 35.7L51.2 27.2L53 23.6L90 17L330 17","ex":0},{"t":"bus","p":"M17 112L17 88L23.6 53L32.4 48.1L40.3 41.7L46.9 34.1L52.1 25.4L55.8 16L57.7 6.1L57.9 -4L56.3 -14L53 -23.6L48.1 -32.4L41.7 -40.3L34.1 -46.9L25.4 -52.1L23.6 -53L17 -90L17 -330","ex":270}],"after":[[0,1]]},
+{"n":"Rotunda (4 saídas): carrinha e carroça","r":"B (carrinha) cede a A (carroça): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[0,90,180,270],"v":[{"t":"cart","p":"M53.8 -21.7L49.2 -30.7L43.1 -38.8L35.7 -45.7L27.2 -51.2L17.9 -55.2L8.1 -57.4L-2 -58L-12.1 -56.7L-21.7 -53.8L-30.7 -49.2L-38.8 -43.1L-45.7 -35.7L-51.2 -27.2L-55.2 -17.9L-57.4 -8.1L-58 2L-56.7 12.1L-53.8 21.7L-49.2 30.7L-43.1 38.8L-35.7 45.7L-27.2 51.2L-17.9 55.2L-8.1 57.4L2 58L12.1 56.7L21.7 53.8L30.7 49.2L38.8 43.1L45.7 35.7L51.2 27.2L53 23.6L90 17L330 17","ex":0},{"t":"van","p":"M-17 -112L-17 -88L-23.6 -53L-32.4 -48.1L-40.3 -41.7L-46.9 -34.1L-52.1 -25.4L-55.8 -16L-57.7 -6.1L-57.9 4L-56.3 14L-53 23.6L-48.1 32.4L-41.7 40.3L-34.1 46.9L-25.4 52.1L-16 55.8L-6.1 57.7L4 57.9L14 56.3L23.6 53L32.4 48.1L40.3 41.7L46.9 34.1L52.1 25.4L53 23.6L90 17L330 17","ex":0}],"after":[[0,1]]},
+{"n":"Rotunda (3 saídas): carroça e carro","r":"B (carroça) cede a A (carro): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[30,150,270],"v":[{"t":"car","p":"M-45.7 -35.7L-51.2 -27.2L-55.2 -17.9L-57.4 -8.1L-58 2L-56.7 12.1L-53.8 21.7L-49.2 30.7L-43.1 38.8L-35.7 45.7L-27.2 51.2L-17.9 55.2L-8.1 57.4L2 58L12.1 56.7L21.7 53.8L30.7 49.2L34.1 46.9L69.4 59.7L277.3 179.7","ex":30},{"t":"cart","p":"M-88.5 70.7L-67.7 58.7L-34.1 46.9L-25.4 52.1L-16 55.8L-6.1 57.7L4 57.9L14 56.3L23.6 53L32.4 48.1L40.3 41.7L46.9 34.1L52.1 25.4L55.8 16L57.7 6.1L57.9 -4L56.3 -14L53 -23.6L48.1 -32.4L41.7 -40.3L34.1 -46.9L25.4 -52.1L23.6 -53L17 -90L17 -330","ex":270}],"after":[[0,1]]},
+{"n":"Rotunda (5 saídas): ciclista e carrinha","r":"B (ciclista) cede a A (carrinha): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[270,342,54,126,198],"v":[{"t":"van","p":"M53.8 -21.7L49.2 -30.7L43.1 -38.8L35.7 -45.7L27.2 -51.2L17.9 -55.2L8.1 -57.4L-2 -58L-12.1 -56.7L-21.7 -53.8L-30.7 -49.2L-38.8 -43.1L-45.7 -35.7L-51.2 -27.2L-55.2 -17.9L-57.4 -8.1L-58 2L-56.7 12.1L-53.8 21.7L-49.2 30.7L-43.1 38.8L-35.7 45.7L-27.2 51.2L-17.9 55.2L-8.1 57.4L2 58L12.1 56.7L39.1 82.8L180.2 277","ex":54},{"t":"bike","p":"M-17 -112L-17 -88L-23.6 -53L-32.4 -48.1L-40.3 -41.7L-46.9 -34.1L-52.1 -25.4L-55.8 -16L-57.7 -6.1L-57.9 4L-56.3 14L-53 23.6L-48.1 32.4L-41.7 40.3L-34.1 46.9L-25.4 52.1L-16 55.8L-6.1 57.7L4 57.9L14 56.3L23.6 53L32.4 48.1L40.3 41.7L46.9 34.1L52.1 25.4L55.8 16L57.7 6.1L90.8 -11.6L319.1 -85.8","ex":342}],"after":[[0,1]]},
+{"n":"Rotunda (4 saídas): ciclista e camião","r":"B (ciclista) cede a A (camião): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[0,90,180,270],"v":[{"t":"truck","p":"M-53.8 21.7L-49.2 30.7L-43.1 38.8L-35.7 45.7L-27.2 51.2L-17.9 55.2L-8.1 57.4L2 58L12.1 56.7L21.7 53.8L30.7 49.2L38.8 43.1L45.7 35.7L51.2 27.2L53 23.6L90 17L330 17","ex":0},{"t":"bike","p":"M17 112L17 88L23.6 53L32.4 48.1L40.3 41.7L46.9 34.1L52.1 25.4L53 23.6L90 17L330 17","ex":0}],"after":[[0,1]]},
+{"n":"Rotunda (4 saídas): autocarro e carro","r":"B (autocarro) cede a A (carro): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[0,90,180,270],"v":[{"t":"car","p":"M53.8 -21.7L49.2 -30.7L43.1 -38.8L35.7 -45.7L27.2 -51.2L17.9 -55.2L8.1 -57.4L-2 -58L-12.1 -56.7L-21.7 -53.8L-30.7 -49.2L-38.8 -43.1L-45.7 -35.7L-51.2 -27.2L-55.2 -17.9L-57.4 -8.1L-58 2L-56.7 12.1L-53.8 21.7L-49.2 30.7L-43.1 38.8L-35.7 45.7L-27.2 51.2L-17.9 55.2L-8.1 57.4L2 58L12.1 56.7L21.7 53.8L30.7 49.2L38.8 43.1L45.7 35.7L51.2 27.2L53 23.6L90 17L330 17","ex":0},{"t":"bus","p":"M-17 -112L-17 -88L-23.6 -53L-32.4 -48.1L-40.3 -41.7L-46.9 -34.1L-52.1 -25.4L-55.8 -16L-57.7 -6.1L-57.9 4L-56.3 14L-53 23.6L-48.1 32.4L-41.7 40.3L-34.1 46.9L-25.4 52.1L-23.6 53L-17 90L-17 330","ex":90}],"after":[[0,1]]},
+{"n":"Rotunda (3 saídas): carroça e ciclista","r":"B (carroça) cede a A (ciclista): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[30,150,270],"v":[{"t":"bike","p":"M-8.1 57.4L2 58L12.1 56.7L21.7 53.8L30.7 49.2L38.8 43.1L45.7 35.7L51.2 27.2L55.2 17.9L57.4 8.1L58 -2L56.7 -12.1L53.8 -21.7L49.2 -30.7L43.1 -38.8L35.7 -45.7L27.2 -51.2L17.9 -55.2L8.1 -57.4L-2 -58L-12.1 -56.7L-21.7 -53.8L-30.7 -49.2L-38.8 -43.1L-45.7 -35.7L-51.2 -27.2L-55.2 -17.9L-57.4 -8.1L-58 2L-57.7 6.1L-86.4 30.3L-294.3 150.3","ex":150},{"t":"cart","p":"M105.5 41.3L84.7 29.3L57.7 6.1L57.9 -4L56.3 -14L53 -23.6L48.1 -32.4L41.7 -40.3L34.1 -46.9L25.4 -52.1L23.6 -53L17 -90L17 -330","ex":270}],"after":[[0,1]]},
+{"n":"Urgência a entrar na rotunda (5 saídas): ambulância e carro","r":"A (carro) cede a B (ambulância): em urgência, tem prioridade mesmo a entrar na rotunda.","k":"r","arms":[270,342,54,126,198],"v":[{"t":"car","p":"M-56.3 -14L-57.9 -4L-57.7 6.1L-55.8 16L-52.1 25.4L-46.9 34.1L-40.3 41.7L-32.4 48.1L-23.6 53L-14 56.3L-4 57.9L6.1 57.7L16 55.8L25.4 52.1L34.1 46.9L41.7 40.3L48.1 32.4L53 23.6L56.3 14L57.7 6.1L90.8 -11.6L319.1 -85.8","ex":342},{"t":"amb","p":"M-52.1 100.6L-38 81.2L-12.1 56.7L-2 58L8.1 57.4L17.9 55.2L27.2 51.2L35.7 45.7L43.1 38.8L49.2 30.7L53.8 21.7L56.7 12.1L58 2L57.4 -8.1L55.2 -17.9L51.2 -27.2L45.7 -35.7L38.8 -43.1L30.7 -49.2L23.6 -53L17 -90L17 -330","ex":270}],"after":[[1,0]]},
+{"n":"Urgência a entrar na rotunda (4 saídas): bombeiros e camião","r":"A (camião) cede a B (bombeiros): em urgência, tem prioridade mesmo a entrar na rotunda.","k":"r","arms":[0,90,180,270],"v":[{"t":"truck","p":"M-53.8 21.7L-49.2 30.7L-43.1 38.8L-35.7 45.7L-27.2 51.2L-17.9 55.2L-8.1 57.4L2 58L12.1 56.7L21.7 53.8L30.7 49.2L38.8 43.1L45.7 35.7L51.2 27.2L53 23.6L90 17L330 17","ex":0},{"t":"fire","p":"M17 112L17 88L23.6 53L32.4 48.1L40.3 41.7L46.9 34.1L52.1 25.4L55.8 16L57.7 6.1L57.9 -4L56.3 -14L53 -23.6L48.1 -32.4L41.7 -40.3L34.1 -46.9L25.4 -52.1L16 -55.8L6.1 -57.7L-4 -57.9L-14 -56.3L-23.6 -53L-32.4 -48.1L-40.3 -41.7L-46.9 -34.1L-52.1 -25.4L-53 -23.6L-90 -17L-330 -17","ex":180}],"after":[[1,0]]},
+{"n":"Urgência a entrar na rotunda (4 saídas): ambulância e autocarro","r":"A (autocarro) cede a B (ambulância): em urgência, tem prioridade mesmo a entrar na rotunda.","k":"r","arms":[0,90,180,270],"v":[{"t":"bus","p":"M53.8 -21.7L49.2 -30.7L43.1 -38.8L35.7 -45.7L27.2 -51.2L17.9 -55.2L8.1 -57.4L-2 -58L-12.1 -56.7L-21.7 -53.8L-30.7 -49.2L-38.8 -43.1L-45.7 -35.7L-51.2 -27.2L-55.2 -17.9L-57.4 -8.1L-58 2L-56.7 12.1L-53.8 21.7L-49.2 30.7L-43.1 38.8L-35.7 45.7L-27.2 51.2L-17.9 55.2L-8.1 57.4L2 58L12.1 56.7L21.7 53.8L30.7 49.2L38.8 43.1L45.7 35.7L51.2 27.2L53 23.6L90 17L330 17","ex":0},{"t":"amb","p":"M-17 -112L-17 -88L-23.6 -53L-32.4 -48.1L-40.3 -41.7L-46.9 -34.1L-52.1 -25.4L-53 -23.6L-90 -17L-330 -17","ex":180}],"after":[[1,0]]},
+{"n":"Rotunda (3 saídas): carro e ciclista","r":"B (carro) cede a A (ciclista): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[30,150,270],"v":[{"t":"bike","p":"M53.8 -21.7L49.2 -30.7L43.1 -38.8L35.7 -45.7L27.2 -51.2L17.9 -55.2L8.1 -57.4L-2 -58L-12.1 -56.7L-21.7 -53.8L-30.7 -49.2L-38.8 -43.1L-45.7 -35.7L-51.2 -27.2L-55.2 -17.9L-57.4 -8.1L-58 2L-56.7 12.1L-53.8 21.7L-49.2 30.7L-43.1 38.8L-35.7 45.7L-27.2 51.2L-17.9 55.2L-8.1 57.4L2 58L12.1 56.7L21.7 53.8L30.7 49.2L34.1 46.9L69.4 59.7L277.3 179.7","ex":30},{"t":"car","p":"M-17 -112L-17 -88L-23.6 -53L-32.4 -48.1L-40.3 -41.7L-46.9 -34.1L-52.1 -25.4L-55.8 -16L-57.7 -6.1L-57.9 4L-57.7 6.1L-86.4 30.3L-294.3 150.3","ex":150}],"after":[[0,1]]},
+{"n":"Rotunda (5 saídas): camião e carroça","r":"B (camião) cede a A (carroça): quem entra na rotunda cede a quem já lá circula.","k":"r","arms":[270,342,54,126,198],"v":[{"t":"cart","p":"M37.3 44.4L44.4 37.3L50.2 29L54.5 19.8L57.1 10.1L58 0L57.1 -10.1L54.5 -19.8L50.2 -29L44.4 -37.3L37.3 -44.4L29 -50.2L19.8 -54.5L10.1 -57.1L0 -58L-10.1 -57.1L-19.8 -54.5L-29 -50.2L-37.3 -44.4L-44.4 -37.3L-50.2 -29L-54.5 -19.8L-57.1 -10.1L-58 0L-57.1 10.1L-54.5 19.8L-50.2 29L-44.4 37.3L-37.3 44.4L-29 50.2L-19.8 54.5L-10.1 57.1L0 58L10.1 57.1L12.1 56.7L39.1 82.8L180.2 277","ex":54},{"t":"truck","p":"M101.3 -50.8L78.4 -43.4L43.1 -38.8L35.7 -45.7L27.2 -51.2L23.6 -53L17 -90L17 -330","ex":270}],"after":[[0,1]]},
+{"n":"Autoestrada: carro no acesso, camião na via","k":"m","after":[[0,1]],"v":[{"t":"truck","p":"M-130 17L330 17"},{"t":"car","p":"M-112 112C-60 75-30 20 40 17L330 17","b":"l"}],"r":"B (carro) cede a A (camião): quem entra pelo ramo de acesso cede a passagem."},
+{"n":"Autoestrada: carrinha no acesso, carro na via","k":"m","after":[[0,1]],"v":[{"t":"car","p":"M-130 17L330 17"},{"t":"van","p":"M-112 112C-60 75-30 20 40 17L330 17","b":"l"}],"r":"B (carrinha) cede a A (carro): quem entra pelo ramo de acesso cede a passagem."},
+{"n":"Autoestrada: carro no acesso, autocarro na via","k":"m","after":[[0,1]],"v":[{"t":"bus","p":"M-130 17L330 17"},{"t":"car","p":"M-112 112C-60 75-30 20 40 17L330 17","b":"l"}],"r":"B (carro) cede a A (autocarro): quem entra pelo ramo de acesso cede a passagem."},
+{"n":"Autoestrada: camião no acesso, carro na via","k":"m","after":[[0,1]],"v":[{"t":"car","p":"M-130 17L330 17"},{"t":"truck","p":"M-112 112C-60 75-30 20 40 17L330 17","b":"l"}],"r":"B (camião) cede a A (carro): quem entra pelo ramo de acesso cede a passagem."},
+{"n":"Autoestrada: autocarro no acesso, carrinha na via","k":"m","after":[[0,1]],"v":[{"t":"van","p":"M-130 17L330 17"},{"t":"bus","p":"M-112 112C-60 75-30 20 40 17L330 17","b":"l"}],"r":"B (autocarro) cede a A (carrinha): quem entra pelo ramo de acesso cede a passagem."},
+{"n":"Autoestrada: autocarro no acesso, camião na via","k":"m","after":[[0,1]],"v":[{"t":"truck","p":"M-130 17L330 17"},{"t":"bus","p":"M-112 112C-60 75-30 20 40 17L330 17","b":"l"}],"r":"B (autocarro) cede a A (camião): quem entra pelo ramo de acesso cede a passagem."},
+{"n":"Autoestrada: carro no acesso, ambulância na via","k":"m","after":[[0,1]],"v":[{"t":"amb","p":"M-130 17L330 17"},{"t":"car","p":"M-112 112C-60 75-30 20 40 17L330 17","b":"l"}],"r":"B (carro) cede a A (ambulância): quem entra pelo ramo de acesso cede a passagem."},
+{"n":"Autoestrada: camião no acesso, bombeiros na via","k":"m","after":[[0,1]],"v":[{"t":"fire","p":"M-130 17L330 17"},{"t":"truck","p":"M-112 112C-60 75-30 20 40 17L330 17","b":"l"}],"r":"B (camião) cede a A (bombeiros): quem entra pelo ramo de acesso cede a passagem."},
+{"n":"Autoestrada: carrinha no acesso, camião na via","k":"m","after":[[0,1]],"v":[{"t":"truck","p":"M-130 17L330 17"},{"t":"van","p":"M-112 112C-60 75-30 20 40 17L330 17","b":"l"}],"r":"B (carrinha) cede a A (camião): quem entra pelo ramo de acesso cede a passagem."},
+{"n":"Autoestrada: polícia em urgência no acesso, carro na via","k":"m","after":[[0,1]],"v":[{"t":"car","p":"M-130 17L330 17"},{"t":"police","p":"M-112 112C-60 75-30 20 40 17L330 17","b":"l","urg":1,"note":"urgência"}],"r":"B (polícia) cede a A (carro): quem entra pelo ramo de acesso cede a passagem, mesmo em urgência."},
+{"n":"Obstáculo à frente do camião","r":"Aqui cede quem tem o obstáculo na sua faixa.","k":"n","after":[[0,1]],"obs":[1],"b":"truck","v":[{"t":"car","p":"M-112 17L330 17"},{"t":"truck","p":"M112 -17L-330 -17"}]},
+{"n":"Obstáculo à frente do autocarro","r":"Aqui cede quem tem o obstáculo na sua faixa.","k":"n","after":[[1,0]],"obs":[0],"a":"bus","v":[{"t":"bus","p":"M-112 17L330 17"},{"t":"car","p":"M112 -17L-330 -17"}]},
+{"n":"Obstáculo à frente da carrinha","r":"Aqui cede quem tem o obstáculo na sua faixa.","k":"n","after":[[1,0]],"obs":[0],"a":"van","b":"truck","v":[{"t":"van","p":"M-112 17L330 17"},{"t":"truck","p":"M112 -17L-330 -17"}]},
+{"n":"Dois obstáculos: camião chegou primeiro","r":"Com obstáculos dos dois lados, cede quem chegar em último lugar.","k":"n","after":[[1,0]],"obs":[0,1],"b":"truck","na":"chegou 2.º","nb":"chegou 1.º","v":[{"t":"car","p":"M-112 17L330 17","note":"chegou 2.º"},{"t":"truck","p":"M112 -17L-330 -17","note":"chegou 1.º"}]},
+{"n":"Via estreita: carrinha e autocarro","r":"Numa via estreita por natureza, cede quem chegar em último lugar.","k":"n","after":[[0,1]],"thin":true,"a":"van","b":"bus","na":"chegou 1.º","nb":"chegou 2.º","v":[{"t":"van","p":"M-112 0L330 0","note":"chegou 1.º"},{"t":"bus","p":"M112 0L-330 0","note":"chegou 2.º"}]},
+{"n":"Subida forte: camião a descer","r":"Em via de forte inclinação, cede o veículo que desce.","k":"n","after":[[0,1]],"obs":[0,1],"b":"truck","slope":1,"na":"a subir","nb":"a descer","v":[{"t":"car","p":"M-112 17L330 17","note":"a subir"},{"t":"truck","p":"M112 -17L-330 -17","note":"a descer"}]},
+{"n":"Subida forte: autocarro a subir","r":"Em via de forte inclinação, cede o veículo que desce.","k":"n","after":[[0,1]],"obs":[0,1],"a":"bus","slope":1,"na":"a subir","nb":"a descer","v":[{"t":"bus","p":"M-112 17L330 17","note":"a subir"},{"t":"car","p":"M112 -17L-330 -17","note":"a descer"}]},
+{"n":"Marcha atrás: camião mais perto do refúgio","r":"Aqui recua quem estiver mais perto do local onde o cruzamento é possível, seja qual for o tipo de veículo.","k":"n","after":[[0,1]],"thin":true,"bays":[90,30],"b":"truck","na":"60 m do refúgio","nb":"10 m do refúgio","v":[{"t":"car","p":"M-60 0L330 0","note":"60 m do refúgio"},{"t":"truck","p":"M60 0L-330 0","note":"10 m do refúgio"}]},
+{"n":"Marcha atrás: autocarro mais perto do refúgio","r":"Aqui recua quem estiver mais perto do local onde o cruzamento é possível, seja qual for o tipo de veículo.","k":"n","after":[[0,1]],"thin":true,"bays":[90,30],"b":"bus","na":"60 m do refúgio","nb":"10 m do refúgio","v":[{"t":"car","p":"M-60 0L330 0","note":"60 m do refúgio"},{"t":"bus","p":"M60 0L-330 0","note":"10 m do refúgio"}]},
+{"n":"Marcha atrás: carrinha e camião","r":"Com distâncias iguais, o ligeiro recua perante o pesado.","k":"n","after":[[1,0]],"thin":true,"bays":[80,80],"a":"van","b":"truck","na":"ligeiro","nb":"pesado","v":[{"t":"van","p":"M-60 0L330 0","note":"ligeiro"},{"t":"truck","p":"M60 0L-330 0","note":"pesado"}]},
+{"n":"Marcha atrás: autocarro e carro","r":"Com distâncias iguais, o ligeiro recua perante o pesado.","k":"n","after":[[0,1]],"thin":true,"bays":[80,80],"a":"bus","na":"pesado","nb":"ligeiro","v":[{"t":"bus","p":"M-60 0L330 0","note":"pesado"},{"t":"car","p":"M60 0L-330 0","note":"ligeiro"}]},
+{"n":"Marcha atrás: camião e autocarro","r":"Com distâncias iguais, o pesado de mercadorias recua perante o pesado de passageiros.","k":"n","after":[[1,0]],"thin":true,"bays":[80,80],"a":"truck","b":"bus","na":"mercadorias","nb":"passageiros","v":[{"t":"truck","p":"M-60 0L330 0","note":"mercadorias"},{"t":"bus","p":"M60 0L-330 0","note":"passageiros"}]},
+{"n":"Marcha atrás: camião e conjunto","r":"Com distâncias iguais, qualquer veículo sozinho recua perante um conjunto de veículos.","k":"n","after":[[1,0]],"thin":true,"bays":[80,80],"a":"truck","b":"trailer","nb":"com reboque","v":[{"t":"truck","p":"M-60 0L330 0"},{"t":"trailer","p":"M60 0L-330 0","note":"com reboque"}]},
+{"n":"Marcha atrás: autocarro e conjunto","r":"Com distâncias iguais, qualquer veículo sozinho recua perante um conjunto de veículos.","k":"n","after":[[0,1]],"thin":true,"bays":[80,80],"a":"trailer","b":"bus","na":"com reboque","v":[{"t":"trailer","p":"M-60 0L330 0","note":"com reboque"},{"t":"bus","p":"M60 0L-330 0"}]},
+{"n":"Marcha atrás: dois camiões na subida","r":"Na mesma categoria e com distâncias iguais, recua o que vai a subir.","k":"n","after":[[1,0]],"thin":true,"bays":[80,80],"slope":1,"na":"a subir","nb":"a descer","a":"truck","b":"truck","v":[{"t":"truck","p":"M-60 0L330 0","note":"a subir"},{"t":"truck","p":"M60 0L-330 0","note":"a descer"}]},
+{"n":"Marcha atrás: dois autocarros na subida","r":"Na mesma categoria e com distâncias iguais, recua o que vai a subir.","k":"n","after":[[1,0]],"thin":true,"bays":[80,80],"slope":1,"na":"a subir","nb":"a descer","a":"bus","b":"bus","v":[{"t":"bus","p":"M-60 0L330 0","note":"a subir"},{"t":"bus","p":"M60 0L-330 0","note":"a descer"}]},
+{"n":"Marcha atrás: camiões, fácil para quem desce","r":"Recua quem sobe, salvo se for manifestamente mais fácil para quem desce. É o caso.","k":"n","after":[[0,1]],"thin":true,"bays":[80,80],"slope":1,"a":"truck","b":"truck","na":"a subir","nb":"a descer, fácil recuar","v":[{"t":"truck","p":"M-60 0L330 0","note":"a subir"},{"t":"truck","p":"M60 0L-330 0","note":"a descer, fácil recuar"}]},
+{"n":"Ambulância numa via estreita","r":"Em urgência, tem prioridade também em vias estreitas.","k":"n","after":[[0,1]],"thin":true,"a":"amb","v":[{"t":"amb","p":"M-112 0L330 0"},{"t":"car","p":"M112 0L-330 0"}]},
+{"n":"Bombeiros numa via estreita","r":"Em urgência, têm prioridade também em vias estreitas.","k":"n","after":[[1,0]],"thin":true,"a":"truck","b":"fire","v":[{"t":"truck","p":"M-112 0L330 0"},{"t":"fire","p":"M112 0L-330 0"}]},
+{"n":"Polícia em urgência numa via estreita","r":"Em urgência, tem prioridade também em vias estreitas.","k":"n","after":[[0,1]],"thin":true,"a":"police","b":"van","na":"urgência","v":[{"t":"police","p":"M-112 0L330 0","note":"urgência"},{"t":"van","p":"M112 0L-330 0"}]},
+{"n":"Via estreita: camião e carrinha","r":"Numa via estreita por natureza, cede quem chegar em último lugar.","k":"n","after":[[1,0]],"thin":true,"a":"truck","b":"van","na":"chegou 2.º","nb":"chegou 1.º","v":[{"t":"truck","p":"M-112 0L330 0","note":"chegou 2.º"},{"t":"van","p":"M112 0L-330 0","note":"chegou 1.º"}]}
+);// casos 151 a 200: os temas com menos variedade
+CASES.push(
+{"n":"Passagem de nível (cruzamento): camião, bombeiros","k":"j","arms":[0,90,180,270],"v":[{"t":"truck","f":90,"to":270,"p":"M17 84L17 46Q17 0 17 -46L17 -330"},{"t":"fire","f":270,"to":0,"p":"M-17 -96L-17 -46Q-17 17 46 17L330 17"}],"rail":90,"after":[[0,1]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. A segue em frente, B vira à esquerda."},
+{"n":"Passagem de nível (cruzamento): ciclista, carrinha, ambulância","k":"j","arms":[0,90,180,270],"v":[{"t":"bike","f":90,"to":180,"p":"M17 84L17 46Q17 -17 -46 -17L-330 -17"},{"t":"van","f":270,"to":0,"p":"M-17 -88L-17 -46Q-17 17 46 17L330 17"},{"t":"amb","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"}],"rail":90,"after":[[0,1],[0,2],[2,1]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. C cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. B cede a C: C segue em urgência. A vira à esquerda, B vira à esquerda, C segue em frente."},
+{"n":"Passagem de nível (cruzamento): carrinha, carroça, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"van","f":90,"to":270,"p":"M17 84L17 46Q17 0 17 -46L17 -330"},{"t":"cart","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"van","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"}],"rail":90,"after":[[0,1],[0,2],[2,1]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. C cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. B cede a C: C é um veículo a motor e passa antes da carroça. A segue em frente, B segue em frente, C vira à esquerda."},
+{"n":"Passagem de nível (cruzamento): camião, carrinha, bombeiros","k":"j","arms":[0,90,180,270],"v":[{"t":"truck","f":90,"to":270,"p":"M17 84L17 46Q17 0 17 -46L17 -330"},{"t":"van","f":270,"to":0,"p":"M-17 -88L-17 -46Q-17 17 46 17L330 17"},{"t":"fire","f":0,"to":180,"p":"M96 -17L46 -17Q0 -17 -46 -17L-330 -17"}],"rail":90,"after":[[0,1],[0,2],[2,1]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. C cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. B cede a C: C segue em urgência. A segue em frente, B vira à esquerda, C segue em frente."},
+{"n":"Passagem de nível (cruzamento): carrinha, bombeiros","k":"j","arms":[0,90,180,270],"v":[{"t":"van","f":90,"to":270,"p":"M17 84L17 46Q17 0 17 -46L17 -330"},{"t":"fire","f":0,"to":270,"p":"M96 -17L46 -17Q17 -17 17 -46L17 -330"}],"rail":90,"after":[[0,1]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. A segue em frente, B vira à direita."},
+{"n":"Passagem de nível (cruzamento): carrinha, carroça, ambulância","k":"j","arms":[0,90,180,270],"v":[{"t":"van","f":90,"to":270,"p":"M17 84L17 46Q17 0 17 -46L17 -330"},{"t":"cart","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"amb","f":270,"to":0,"p":"M-17 -88L-17 -46Q-17 17 46 17L330 17"}],"rail":90,"after":[[0,1],[0,2],[2,1]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. C cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. B cede a C: C segue em urgência. A segue em frente, B segue em frente, C vira à esquerda."},
+{"n":"Passagem de nível (cruzamento): camião, ambulância","k":"j","arms":[0,90,180,270],"v":[{"t":"truck","f":90,"to":270,"p":"M17 84L17 46Q17 0 17 -46L17 -330"},{"t":"amb","f":0,"to":180,"p":"M88 -17L46 -17Q0 -17 -46 -17L-330 -17"}],"rail":90,"after":[[0,1]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. A segue em frente, B segue em frente."},
+{"n":"Passagem de nível (cruzamento): carrinha, coluna militar","k":"j","arms":[0,90,180,270],"v":[{"t":"van","f":90,"to":180,"p":"M17 84L17 46Q17 -17 -46 -17L-330 -17"},{"t":"army","f":270,"to":0,"p":"M-17 -88L-17 -46Q-17 17 46 17L330 17"}],"rail":90,"after":[[0,1]],"r":"B cede a A: A acabou de sair da passagem de nível e tem prioridade sobre todos. A vira à esquerda, B vira à esquerda."},
+{"n":"Coluna militar (cruzamento): coluna militar, ciclista","k":"j","arms":[0,90,180,270],"v":[{"t":"army","f":90,"to":180,"p":"M17 88L17 46Q17 -17 -46 -17L-330 -17"},{"t":"bike","f":0,"to":180,"p":"M88 -17L46 -17Q0 -17 -46 -17L-330 -17"}],"after":[[0,1]],"r":"B cede a A: A é coluna ou escolta. A vira à esquerda, B segue em frente."},
+{"n":"Coluna militar (entroncamento): coluna militar, carrinha","k":"j","arms":[0,180,90],"v":[{"t":"army","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"van","f":90,"to":0,"p":"M17 88L17 46Q17 17 46 17L330 17"}],"after":[[0,1]],"r":"B cede a A: A é coluna ou escolta. A segue em frente, B vira à direita."},
+{"n":"Coluna militar (entroncamento oblíquo): coluna militar, ciclista","k":"j","arms":[340,160,55],"v":[{"t":"army","f":160,"to":340,"p":"M-76.9 46.1L-37.4 31.7Q5.8 16 49 0.2L315.9 -96.9"},{"t":"bike","f":55,"to":160,"p":"M64.4 62.3L40.3 27.9Q6.4 -20.4 -49 -0.2L-315.9 96.9"}],"after":[[0,1]],"r":"B cede a A: A é coluna ou escolta. A segue em frente, B vira à esquerda."},
+{"n":"Coluna militar (cruzamento enviesado): coluna militar, carroça","k":"j","arms":[20,110,200,290],"v":[{"t":"army","f":200,"to":20,"p":"M-88.5 -14.1L-49 0.2Q-5.8 16 37.4 31.7L304.3 128.8"},{"t":"cart","f":110,"to":20,"p":"M-14.1 88.5L0.2 49Q10.2 21.8 37.4 31.7L304.3 128.8"}],"after":[[0,1]],"r":"B cede a A: A é coluna ou escolta. A segue em frente, B vira à direita."},
+{"n":"Coluna militar (largo): coluna militar, carroça, camião","k":"j","arms":[270,342,54,126,198],"v":[{"t":"army","f":54,"to":126,"p":"M74.9 74.1L40.8 27.2Q0 -28.9 -40.8 27.2L-207.7 257"},{"t":"cart","f":270,"to":342,"p":"M-17 -104L-17 -46Q-17 23.4 49 2L319.1 -85.8"},{"t":"truck","f":198,"to":54,"p":"M-104.2 -16L-49 2Q-10.5 14.5 13.3 47.2L180.2 277"}],"after":[[0,1],[0,2]],"r":"B cede a A: A é coluna ou escolta. C cede a A: A é coluna ou escolta. A vira à esquerda, B vira à esquerda, C vira à direita."},
+{"n":"Coluna militar (cruzamento): coluna militar, camião","k":"j","arms":[0,90,180,270],"v":[{"t":"army","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"truck","f":90,"to":270,"p":"M17 96L17 46Q17 0 17 -46L17 -330"}],"after":[[0,1]],"r":"B cede a A: A é coluna ou escolta. A segue em frente, B segue em frente."},
+{"n":"Bombeiros (cruzamento): bombeiros, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"fire","f":180,"to":0,"p":"M-96 17L-46 17Q0 17 46 17L330 17"},{"t":"van","f":90,"to":270,"p":"M17 88L17 46Q17 0 17 -46L17 -330"}],"after":[[0,1]],"r":"B cede a A: A segue em urgência. A segue em frente, B segue em frente."},
+{"n":"Bombeiros (entroncamento): bombeiros, carroça, carrinha","k":"j","arms":[0,180,90],"v":[{"t":"fire","f":180,"to":0,"p":"M-96 17L-46 17Q0 17 46 17L330 17"},{"t":"cart","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"},{"t":"van","f":90,"to":0,"p":"M17 88L17 46Q17 17 46 17L330 17"}],"after":[[0,1],[0,2]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. A segue em frente, B vira à esquerda, C vira à direita."},
+{"n":"Bombeiros (entroncamento oblíquo): bombeiros, autocarro, carroça","k":"j","arms":[340,160,55],"v":[{"t":"fire","f":55,"to":160,"p":"M69 68.9L40.3 27.9Q6.4 -20.4 -49 -0.2L-315.9 96.9"},{"t":"bus","f":340,"to":55,"p":"M84.4 -48.8L37.4 -31.7Q-26.6 -8.4 12.5 47.4L175.4 280.1"},{"t":"cart","f":160,"to":340,"p":"M-76.9 46.1L-37.4 31.7Q5.8 16 49 0.2L315.9 -96.9"}],"after":[[0,1],[0,2],[1,2]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. C cede a B: B é um veículo a motor e passa antes da carroça. A vira à esquerda, B vira à esquerda, C segue em frente."},
+{"n":"Bombeiros (cruzamento enviesado): bombeiros, autocarro","k":"j","arms":[20,110,200,290],"v":[{"t":"fire","f":290,"to":110,"p":"M16.9 -96L-0.2 -49Q-16 -5.8 -31.7 37.4L-128.8 304.3"},{"t":"bus","f":110,"to":200,"p":"M-16.9 96L0.2 49Q21.8 -10.2 -37.4 -31.7L-304.3 -128.8"}],"after":[[0,1]],"r":"B cede a A: A segue em urgência. A segue em frente, B vira à esquerda."},
+{"n":"Polícia em urgência (cruzamento enviesado): polícia, carrinha","k":"j","arms":[20,110,200,290],"v":[{"t":"police","urg":1,"note":"urgência","f":200,"to":20,"p":"M-88.5 -14.1L-49 0.2Q-5.8 16 37.4 31.7L304.3 128.8"},{"t":"van","f":110,"to":200,"p":"M-14.1 88.5L0.2 49Q21.8 -10.2 -37.4 -31.7L-304.3 -128.8"}],"after":[[0,1]],"r":"B cede a A: A segue em urgência. A segue em frente, B vira à esquerda."},
+{"n":"Polícia em urgência (largo): polícia, carrinha, carrinha","k":"j","arms":[270,342,54,126,198],"v":[{"t":"police","urg":1,"note":"urgência","f":198,"to":270,"p":"M-104.2 -16L-49 2Q17 23.4 17 -46L17 -330"},{"t":"van","f":342,"to":54,"p":"M93.7 -48.3L38.5 -30.4Q-27.5 -8.9 13.3 47.2L180.2 277"},{"t":"van","f":54,"to":198,"p":"M74.9 74.1L40.8 27.2Q10.5 -14.5 -38.5 -30.4L-308.6 -118.1"}],"after":[[0,1],[0,2],[1,2]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. C cede a B: B vem pela direita. A vira à esquerda, B vira à esquerda, C vira à esquerda."},
+{"n":"Polícia em urgência (entroncamento): polícia, carrinha","k":"j","arms":[0,180,90],"v":[{"t":"police","urg":1,"note":"urgência","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"},{"t":"van","f":180,"to":90,"p":"M-88 17L-46 17Q-17 17 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A segue em urgência. A vira à esquerda, B vira à direita."},
+{"n":"Polícia em urgência (cruzamento): polícia, autocarro, ciclista","k":"j","arms":[0,90,180,270],"v":[{"t":"police","urg":1,"note":"urgência","f":270,"to":90,"p":"M-17 -88L-17 -46Q-17 0 -17 46L-17 330"},{"t":"bus","f":180,"to":90,"p":"M-96 17L-46 17Q-17 17 -17 46L-17 330"},{"t":"bike","f":0,"to":180,"p":"M88 -17L46 -17Q0 -17 -46 -17L-330 -17"}],"after":[[0,1],[0,2]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. A segue em frente, B vira à direita, C segue em frente."},
+{"n":"Escolta policial (cruzamento): polícia, carroça, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"police","note":"escolta","f":270,"to":90,"p":"M-17 -88L-17 -46Q-17 0 -17 46L-17 330"},{"t":"cart","f":180,"to":90,"p":"M-88 17L-46 17Q-17 17 -17 46L-17 330"},{"t":"van","f":0,"to":180,"p":"M88 -17L46 -17Q0 -17 -46 -17L-330 -17"}],"after":[[0,1],[0,2]],"r":"B cede a A: A é coluna ou escolta. C cede a A: A é coluna ou escolta. A segue em frente, B vira à direita, C segue em frente."},
+{"n":"Escolta policial (cruzamento enviesado): polícia, carrinha, carroça","k":"j","arms":[20,110,200,290],"v":[{"t":"police","note":"escolta","f":200,"to":20,"p":"M-88.5 -14.1L-49 0.2Q-5.8 16 37.4 31.7L304.3 128.8"},{"t":"van","f":110,"to":20,"p":"M-14.1 88.5L0.2 49Q10.2 21.8 37.4 31.7L304.3 128.8"},{"t":"cart","f":20,"to":110,"p":"M88.5 14.1L49 -0.2Q-10.2 -21.8 -31.7 37.4L-128.8 304.3"}],"after":[[0,1],[0,2]],"r":"B cede a A: A é coluna ou escolta. C cede a A: A é coluna ou escolta. A segue em frente, B vira à direita, C vira à esquerda."},
+{"n":"Escolta policial (entroncamento): polícia, carrinha","k":"j","arms":[0,180,90],"v":[{"t":"police","note":"escolta","f":90,"to":180,"p":"M17 88L17 46Q17 -17 -46 -17L-330 -17"},{"t":"van","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A é coluna ou escolta. A vira à esquerda, B vira à esquerda."},
+{"n":"Escolta policial (largo): polícia, ciclista, ciclista","k":"j","arms":[270,342,54,126,198],"v":[{"t":"police","note":"escolta","f":270,"to":54,"p":"M-17 -104L-17 -46Q-17 5.5 13.3 47.2L180.2 277"},{"t":"bike","f":198,"to":54,"p":"M-104.2 -16L-49 2Q-10.5 14.5 13.3 47.2L180.2 277"},{"t":"bike","f":342,"to":198,"p":"M93.7 -48.3L38.5 -30.4Q0 -17.9 -38.5 -30.4L-308.6 -118.1"}],"after":[[0,1],[0,2]],"r":"B cede a A: A é coluna ou escolta. C cede a A: A é coluna ou escolta. A vira à esquerda, B vira à direita, C vira à direita."},
+{"n":"Elétrico (cruzamento): elétrico, camião, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"tram","f":90,"to":180,"p":"M17 96L17 46Q17 -17 -46 -17L-330 -17"},{"t":"truck","f":0,"to":180,"p":"M96 -17L46 -17Q0 -17 -46 -17L-330 -17"},{"t":"van","f":270,"to":180,"p":"M-17 -88L-17 -46Q-17 -17 -46 -17L-330 -17"}],"after":[[0,1],[0,2],[2,1]],"r":"B cede a A: A circula sobre carris. C cede a A: A circula sobre carris. B cede a C: C vem pela direita. A vira à esquerda, B segue em frente, C vira à direita.","tram":false},
+{"n":"Elétrico (entroncamento): elétrico, carroça","k":"j","arms":[0,180,90],"v":[{"t":"tram","f":180,"to":90,"p":"M-96 17L-46 17Q-17 17 -17 46L-17 330"},{"t":"cart","f":0,"to":90,"p":"M88 -17L46 -17Q-17 -17 -17 46L-17 330"}],"after":[[0,1]],"r":"B cede a A: A circula sobre carris. A vira à direita, B vira à esquerda.","tram":false},
+{"n":"Elétrico (cruzamento enviesado): elétrico, carroça","k":"j","arms":[20,110,200,290],"v":[{"t":"tram","f":20,"to":110,"p":"M96 16.9L49 -0.2Q-10.2 -21.8 -31.7 37.4L-128.8 304.3"},{"t":"cart","f":290,"to":110,"p":"M14.1 -88.5L-0.2 -49Q-16 -5.8 -31.7 37.4L-128.8 304.3"}],"after":[[0,1]],"r":"B cede a A: A circula sobre carris. A vira à esquerda, B segue em frente.","tram":false},
+{"n":"Passagem para ciclistas (cruzamento): ciclista, autocarro, camião","k":"j","arms":[0,90,180,270],"v":[{"t":"bike","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"bus","f":0,"to":90,"p":"M96 -17L46 -17Q-17 -17 -17 46L-17 330"},{"t":"truck","f":90,"to":0,"p":"M17 96L17 46Q17 17 46 17L330 17"}],"bikeway":180,"after":[[0,1],[0,2]],"r":"B cede a A: A atravessa numa passagem assinalada. C cede a A: A atravessa numa passagem assinalada. A segue em frente, B vira à esquerda, C vira à direita."},
+{"n":"Passagem para ciclistas (cruzamento): ciclista, camião, camião","k":"j","arms":[0,90,180,270],"v":[{"t":"bike","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"truck","f":0,"to":90,"p":"M96 -17L46 -17Q-17 -17 -17 46L-17 330"},{"t":"truck","f":90,"to":0,"p":"M17 96L17 46Q17 17 46 17L330 17"}],"bikeway":180,"after":[[0,1],[0,2]],"r":"B cede a A: A atravessa numa passagem assinalada. C cede a A: A atravessa numa passagem assinalada. A segue em frente, B vira à esquerda, C vira à direita."},
+{"n":"Passagem para ciclistas (cruzamento): ciclista, autocarro, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"bike","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"bus","f":0,"to":180,"p":"M96 -17L46 -17Q0 -17 -46 -17L-330 -17"},{"t":"van","f":90,"to":270,"p":"M17 88L17 46Q17 0 17 -46L17 -330"}],"bikeway":180,"after":[[0,2],[1,2]],"r":"C cede a A: A atravessa numa passagem assinalada. C cede a B: B vem pela direita. A segue em frente, B segue em frente, C segue em frente."},
+{"n":"Passagem para ciclistas (cruzamento): ciclista, carrinha","k":"j","arms":[0,90,180,270],"v":[{"t":"bike","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"},{"t":"van","f":90,"to":180,"p":"M17 88L17 46Q17 -17 -46 -17L-330 -17"}],"bikeway":180,"after":[[0,1]],"r":"B cede a A: A atravessa numa passagem assinalada. A segue em frente, B vira à esquerda."},
+{"n":"Ambulância a sair de um parque (entroncamento): ambulância, carrinha, camião","k":"j","arms":[0,180,90],"v":[{"t":"amb","f":90,"to":180,"p":"M17 88L17 46Q17 -17 -46 -17L-330 -17"},{"t":"van","f":0,"to":180,"p":"M88 -17L46 -17Q0 -17 -46 -17L-330 -17"},{"t":"truck","f":180,"to":0,"p":"M-96 17L-46 17Q0 17 46 17L330 17"}],"zone":[90,"park"],"after":[[0,1],[0,2]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. A vira à esquerda, B segue em frente, C segue em frente."},
+{"n":"Bombeiros a sair de um prédio (entroncamento): bombeiros, carrinha, carro","k":"j","arms":[0,180,90],"v":[{"t":"fire","f":90,"to":180,"p":"M17 96L17 46Q17 -17 -46 -17L-330 -17"},{"t":"van","f":0,"to":180,"p":"M88 -17L46 -17Q0 -17 -46 -17L-330 -17"},{"t":"car","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"}],"zone":[90,"house"],"after":[[0,1],[0,2]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. A vira à esquerda, B segue em frente, C segue em frente."},
+{"n":"Polícia em urgência a sair de um caminho (entroncamento): polícia, autocarro, carro","k":"j","arms":[0,180,90],"v":[{"t":"police","urg":1,"note":"urgência","f":90,"to":180,"p":"M17 88L17 46Q17 -17 -46 -17L-330 -17"},{"t":"bus","f":0,"to":180,"p":"M96 -17L46 -17Q0 -17 -46 -17L-330 -17"},{"t":"car","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"}],"zone":[90,"dirt"],"after":[[0,1],[0,2]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. A vira à esquerda, B segue em frente, C segue em frente."},
+{"n":"Ambulância a sair de um caminho (entroncamento): ambulância, camião, carro","k":"j","arms":[0,180,90],"v":[{"t":"amb","f":90,"to":180,"p":"M17 88L17 46Q17 -17 -46 -17L-330 -17"},{"t":"truck","f":180,"to":0,"p":"M-96 17L-46 17Q0 17 46 17L330 17"},{"t":"car","f":0,"to":180,"p":"M88 -17L46 -17Q0 -17 -46 -17L-330 -17"}],"zone":[90,"dirt"],"after":[[0,1],[0,2]],"r":"B cede a A: A segue em urgência. C cede a A: A segue em urgência. A vira à esquerda, B segue em frente, C segue em frente."},
+{"n":"Coluna militar a sair de um posto (entroncamento): coluna militar, ciclista","k":"j","arms":[0,180,90],"v":[{"t":"army","f":90,"to":0,"p":"M17 88L17 46Q17 17 46 17L330 17"},{"t":"bike","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"}],"zone":[90,"fuel"],"after":[[1,0]],"r":"A cede a B: A está a sair de um posto e cede a todos. A vira à direita, B segue em frente."},
+{"n":"Escolta a sair de um parque (entroncamento): polícia, camião","k":"j","arms":[0,180,90],"v":[{"t":"police","note":"escolta","f":90,"to":0,"p":"M17 88L17 46Q17 17 46 17L330 17"},{"t":"truck","f":180,"to":0,"p":"M-96 17L-46 17Q0 17 46 17L330 17"}],"zone":[90,"park"],"after":[[1,0]],"r":"A cede a B: A está a sair de um parque e cede a todos. A vira à direita, B segue em frente."},
+{"n":"Coluna militar a sair de um caminho (entroncamento): coluna militar, camião","k":"j","arms":[0,180,90],"v":[{"t":"army","f":90,"to":0,"p":"M17 88L17 46Q17 17 46 17L330 17"},{"t":"truck","f":180,"to":0,"p":"M-96 17L-46 17Q0 17 46 17L330 17"}],"zone":[90,"dirt"],"after":[[1,0]],"r":"A cede a B: A está a sair de um caminho particular e cede a todos. A vira à direita, B segue em frente."},
+{"n":"Semáforo: ambulância no vermelho (cruzamento): ambulância, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"amb","f":90,"to":270,"p":"M17 88L17 46Q17 0 17 -46L17 -330"},{"t":"car","f":0,"to":270,"p":"M88 -17L46 -17Q17 -17 17 -46L17 -330"}],"signs":{"0":"green","90":"red","180":"green","270":"red"},"after":[[0,1]],"r":"B cede a A: A segue em urgência. A segue em frente, B vira à direita."},
+{"n":"Semáforo: bombeiros no vermelho (cruzamento): bombeiros, carro","k":"j","arms":[0,90,180,270],"v":[{"t":"fire","f":270,"to":90,"p":"M-17 -96L-17 -46Q-17 0 -17 46L-17 330"},{"t":"car","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"}],"signs":{"0":"green","90":"red","180":"green","270":"red"},"after":[[0,1]],"r":"B cede a A: A segue em urgência. A segue em frente, B segue em frente."},
+{"n":"Semáforo: polícia no vermelho (cruzamento): polícia, camião","k":"j","arms":[0,90,180,270],"v":[{"t":"police","urg":1,"note":"urgência","f":90,"to":270,"p":"M17 88L17 46Q17 0 17 -46L17 -330"},{"t":"truck","f":0,"to":180,"p":"M96 -17L46 -17Q0 -17 -46 -17L-330 -17"}],"signs":{"0":"green","90":"red","180":"green","270":"red"},"after":[[0,1]],"r":"B cede a A: A segue em urgência. A segue em frente, B segue em frente."},
+{"n":"Sinal: ceder a ciclista ou carroça (cruzamento): camião, ciclista","k":"j","arms":[0,90,180,270],"v":[{"t":"truck","f":0,"to":180,"p":"M96 -17L46 -17Q0 -17 -46 -17L-330 -17"},{"t":"bike","f":90,"to":270,"p":"M17 88L17 46Q17 0 17 -46L17 -330"}],"signs":{"0":"b2","180":"b2"},"after":[[1,0]],"r":"A cede a B: A tem STOP (B2). A segue em frente, B segue em frente."},
+{"n":"Sinal: ceder a ciclista ou carroça (entroncamento): camião, carroça","k":"j","arms":[0,180,90],"v":[{"t":"truck","f":90,"to":0,"p":"M17 96L17 46Q17 17 46 17L330 17"},{"t":"cart","f":180,"to":0,"p":"M-88 17L-46 17Q0 17 46 17L330 17"}],"signs":{"90":"b2"},"after":[[1,0]],"r":"A cede a B: A tem STOP (B2). A vira à direita, B segue em frente."},
+{"n":"Sinal: ceder a ciclista ou carroça (cruzamento enviesado): carro, carroça","k":"j","arms":[20,110,200,290],"v":[{"t":"car","f":110,"to":20,"p":"M-14.1 88.5L0.2 49Q10.2 21.8 37.4 31.7L304.3 128.8"},{"t":"cart","f":200,"to":20,"p":"M-88.5 -14.1L-49 0.2Q-5.8 16 37.4 31.7L304.3 128.8"}],"signs":{"110":"b1","290":"b1"},"after":[[1,0]],"r":"A cede a B: A tem sinal de cedência (B1). A vira à direita, B segue em frente."},
+{"n":"Autocarro a arrancar na localidade: camião","k":"j","arms":[0,180],"stop":true,"town":"Dentro da localidade","after":[[1,0]],"v":[{"t":"truck","f":180,"to":0,"p":"M-130 17L-46 17Q0 17 46 17L330 17"},{"t":"bus","p":"M-40 46C0 46 20 17 70 17L330 17","b":"l"}],"r":"A (camião) cede a B (autocarro): dentro das localidades, cede-se ao autocarro que sinaliza que vai retomar a marcha."},
+{"n":"Autocarro a arrancar na localidade: carrinha","k":"j","arms":[0,180],"stop":true,"town":"Dentro da localidade","after":[[1,0]],"v":[{"t":"van","f":180,"to":0,"p":"M-130 17L-46 17Q0 17 46 17L330 17"},{"t":"bus","p":"M-40 46C0 46 20 17 70 17L330 17","b":"l"}],"r":"A (carrinha) cede a B (autocarro): dentro das localidades, cede-se ao autocarro que sinaliza que vai retomar a marcha."},
+{"n":"Autocarro a arrancar fora da localidade: camião","k":"j","arms":[0,180],"stop":true,"town":"Fora da localidade","rural":true,"after":[[0,1]],"v":[{"t":"truck","f":180,"to":0,"p":"M-130 17L-46 17Q0 17 46 17L330 17"},{"t":"bus","p":"M-40 46C0 46 20 17 70 17L330 17","b":"l"}],"r":"B (autocarro) cede a A (camião): fora das localidades o autocarro não tem essa prioridade."},
+{"n":"Autocarro a arrancar fora da localidade: carrinha","k":"j","arms":[0,180],"stop":true,"town":"Fora da localidade","rural":true,"after":[[0,1]],"v":[{"t":"van","f":180,"to":0,"p":"M-130 17L-46 17Q0 17 46 17L330 17"},{"t":"bus","p":"M-40 46C0 46 20 17 70 17L330 17","b":"l"}],"r":"B (autocarro) cede a A (carrinha): fora das localidades o autocarro não tem essa prioridade."}
+);
+const VEH={car:[34,19,""],van:[38,20,""],truck:[54,22,"#c9ced6"],bus:[62,22,"#e6a700"],tram:[76,20,"#d7372f"],bike:[24,7,"#222"],cart:[44,18,"#8b5a2b"],amb:[40,21,"#ffd500"],fire:[52,22,"#c8102e"],police:[36,19,"#f4f6f8"],army:[42,21,"#56682f"],trailer:[62,19,""]};
+const PAINT=["#2f80ed","#e5533d","#27ae60","#9b59b6","#f2994a","#12a4a4"];
+function vehSvg(t,c){
+ const [w,h,fix]=VEH[t],col=fix||c,x=-w/2,y=-h/2;
+ const box=(a,b,cw,ch,f,r=3)=>`<rect x="${a}" y="${b}" width="${cw}" height="${ch}" rx="${r}" fill="${f}"/>`;
+ if(t==="bike")return `<circle cx="-9" r="4" fill="none" stroke="#111" stroke-width="2.5"/><circle cx="9" r="4" fill="none" stroke="#111" stroke-width="2.5"/><path d="M-9 0H9" stroke="#111" stroke-width="2"/><ellipse rx="5" ry="8" fill="${c}"/><circle cx="2" r="4" fill="#f1c9a5"/>`;
+ if(t==="cart")return box(x,y,24,h,col,2)+`<path d="M2 -5H14M2 5H14" stroke="#5b3a1a" stroke-width="2"/><ellipse cx="14" rx="10" ry="6" fill="#4a2f1b"/><circle cx="25" r="4" fill="#4a2f1b"/><path d="M-18-11h10M-18 11h10" stroke="#111" stroke-width="3"/><circle cx="-6" r="4" fill="#f1c9a5"/>`;
+ if(t==="trailer")return box(x,y+2,22,h-4,"#8d939c")+`<path d="M-9 0h6" stroke="#111" stroke-width="3"/>`+box(x+28,y,34,h,col,6)+box(x+46,y+3,7,h-6,"#bfe3ff");
+ let s=box(x,y,w,h,col,6)+box(w/2-11,y+2.5,7,h-5,"#bfe3ff",2)+`<path d="M${w/2-1} ${y+4}v3M${w/2-1} ${h/2-7}v3" stroke="#fff3a0" stroke-width="3"/>`;
+ if(t==="car")s+=box(x+6,y+3,w-20,h-6,"rgba(0,0,0,.18)");
+ if(t==="truck")s+=box(x+2,y+2,w-19,h-4,"#eceff3",2);
+ if(t==="bus")s+=`<path d="M${x+6} ${y+4}H${w/2-16}M${x+6} ${h/2-4}H${w/2-16}" stroke="#333" stroke-width="3" stroke-dasharray="7 3"/>`;
+ if(t==="tram")s+=`<path d="M${x+8} 0H${w/2-16}" stroke="#fff" stroke-width="6" stroke-dasharray="12 5"/>`;
+ if(t==="army")s+=box(x+4,y+3,20,h-6,"#3f4d22");
+ // cores em Portugal: INEM amarelo e azul, PSP branco e azul, bombeiros vermelho
+ if(t==="amb")s+=[0,1,2,3,4].map(i=>box(x+3+i*7,i%2?h/2-5:y+1,7,4,"#0b3d91",0)+box(x+3+i*7,i%2?y+1:h/2-5,7,4,"#7ed321",0)).join("");
+ if(t==="police")s+=box(x+2,y+1,w-6,4,"#0b3d91",1)+box(x+2,h/2-5,w-6,4,"#0b3d91",1);
+ if(t==="fire")s+=box(x+3,y+1,w-6,3,"#fff",0)+box(x+3,h/2-4,w-6,3,"#fff",0);
+ if(t==="fire")s+=`<path d="M${x+5}-3H8M${x+5} 3H8" stroke="#ddd" stroke-width="2"/>`;
+ if(t==="amb"||t==="fire"||t==="police")s+=`<rect x="${w/2-17}" y="${y-2}" width="8" height="${h+4}" rx="2" fill="#111"/><rect class="sir" x="${w/2-16}" y="${y-1}" width="6" height="${h/2+1}" fill="#2979ff"/><rect class="sir b" x="${w/2-16}" y="0" width="6" height="${h/2+1}" fill="#2979ff"/><rect class="sir b" x="${-w/2-1}" y="${y+2}" width="3" height="5" fill="#2979ff"/><rect class="sir" x="${-w/2-1}" y="${h/2-7}" width="3" height="5" fill="#2979ff"/>`;
+ return s;
+}
+function signSvg(a,k){
+ const u=CV(a),h=[-u[0],-u[1]],x=u[0]*56-h[1]*50,y=u[1]*56+h[0]*50;
+ const g=k==="b1"?`<path d="M-13-10H13L0 13Z" fill="#fff" stroke="#d32f2f" stroke-width="4" stroke-linejoin="round"/>`:k==="b2"?`<path d="M-6-14H6L14-6V6L6 14H-6L-14 6V-6Z" fill="#d32f2f" stroke="#fff" stroke-width="1.5"/><text y="3" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">STOP</text>`:`<rect x="-7" y="-16" width="14" height="32" rx="4" fill="#111"/><circle cy="-8" r="4" fill="${k==="red"?"#ff3b30":"#444"}"/><circle cy="8" r="4" fill="${k==="green"?"#32d74b":"#444"}"/>`;
+ return {x,y,g};
+}
+const road=(d,w=68,c="#4a4d55")=>`<path d="${d}" fill="none" stroke="#c9c9c9" stroke-width="${w+5}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+const dash=d=>`<path d="${d}" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-dasharray="11 10"/>`;
+const ray=(a,from=0,to=330)=>`M${cp(CV(a,from))}L${cp(CV(a,to))}`;
+function scene(c,G){
+ let s="";const top=[]; // top: textos e sinais que ficam sempre direitos
+ if(c.k==="j"){
+  const narrow=c.zone?c.zone[0]:null;
+  s+=c.arms.map(a=>road(ray(a),a===narrow?50:68,a===narrow&&c.zone[1]==="dirt"?"#8a6d48":"#4a4d55")).join("");
+  s+=c.arms.map(a=>`<path d="${ray(a)}" stroke="${a===narrow&&c.zone[1]==="dirt"?"#8a6d48":"#4a4d55"}" stroke-width="${a===narrow?50:68}"/>`).join("")+`<circle r="${c.arms.length>4?52:34}" fill="#4a4d55"/>`;
+  s+=c.arms.filter(a=>a!==narrow).map(a=>dash(ray(a,48))).join("");
+  if(c.zone){const [a,z]=c.zone,p=CV(a,150);
+   top.push({x:p[0]+48,y:p[1],g:z==="park"?`<rect x="-16" y="-16" width="32" height="32" rx="5" fill="#1565c0"/><text y="8" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">P</text>`:z==="fuel"?`<rect x="-22" y="-22" width="44" height="44" rx="6" fill="#eceff1"/><rect x="-10" y="-13" width="14" height="27" rx="2" fill="#e53935"/><rect x="-7" y="-9" width="8" height="7" fill="#fff"/><path d="M4-6h6v14h4v-12" fill="none" stroke="#333" stroke-width="2.5"/>`:z==="house"?`<rect x="-20" y="-24" width="40" height="48" fill="#c47b56"/><path d="M-12-15h8v8h-8zM4-15h8v8H4zM-12 0h8v8h-8zM4 0h8v8H4z" fill="#ffe9a8"/>`:`<text text-anchor="middle" font-size="12" fill="#fff" style="paint-order:stroke" stroke="#000" stroke-width="3">particular</text>`})}
+  if(c.rail!=null){const m=CV(c.rail,138),n=CV(c.rail+90),seg=d=>`M${cp([m[0]-n[0]*d,m[1]-n[1]*d])}L${cp([m[0]+n[0]*d,m[1]+n[1]*d])}`;
+   s+=`<path d="${seg(330)}" stroke="#6d4c33" stroke-width="22" stroke-dasharray="4 7"/><path d="${seg(330)}" stroke="#cfd2d6" stroke-width="14"/><path d="${seg(330)}" stroke="#4a4d55" stroke-width="9"/>`;
+   [-1,1].forEach(k=>top.push({x:m[0]+n[0]*46*k,y:m[1]+n[1]*46*k,g:`<path d="M-9-9L9 9M9-9L-9 9" stroke="#fff" stroke-width="6"/><path d="M-9-9L9 9M9-9L-9 9" stroke="#d32f2f" stroke-width="3"/>`}))}
+  if(c.tram)s+=[11,23].map(o=>`<path d="M-330 ${o}H330" stroke="#c6cbd2" stroke-width="2"/>`).join("");
+  if(c.bikeway)s+=`<path d="M-48 17H48" stroke="#b3402f" stroke-width="20"/><path d="M-48 6H48M-48 28H48" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/>`;
+  if(c.stop)s+=road("M-100 46H20",24)+`<path d="M-90 62H10" stroke="#ffd600" stroke-width="3"/>`;
+  for(const a in c.signs||{})top.push(signSvg(+a,c.signs[a]));
+ }else if(c.k==="r"){
+  s+=c.arms.map(a=>road(ray(a,60))).join("")+`<circle r="60" fill="none" stroke="#c9c9c9" stroke-width="47"/><circle r="60" fill="none" stroke="#4a4d55" stroke-width="42"/>`+c.arms.map(a=>`<path d="${ray(a,66,95)}" stroke="#4a4d55" stroke-width="68"/>`+dash(ray(a,88))).join("")+`<circle r="37" fill="#4f8a43" stroke="#ddd" stroke-width="3"/>`;
+  top.push(...c.arms.map(a=>signSvg(a,"b1")).map(o=>({x:o.x*1.55,y:o.y*1.55,g:o.g})));
+ }else if(c.k==="m"){
+  s+=road("M-268 223L-112 112C-60 75-30 20 40 17",34)+road("M-330 0H330")+`<path d="M-30 30Q10 17 60 17" stroke="#4a4d55" stroke-width="32" fill="none"/>`+dash("M-330 0H330")+`<path d="M-330-44H330" stroke="#aab" stroke-width="6"/>`;
+  top.push({x:-150,y:-70,g:`<rect x="-17" y="-17" width="34" height="34" rx="4" fill="#1565c0"/><path d="M-8 12L-4-12M8 12L4-12M0 10v-5M0 0v-5" stroke="#fff" stroke-width="3"/>`});
+ }else{
+  const w=c.thin?36:68;
+  s+=road("M-330 0H330",w);
+  if(!c.thin)s+=dash("M-330 0H330");
+  if(c.bays)s+=c.bays.map((d,i)=>{const x=(i?1:-1)*(60+d),k=i?-1:1;return `<path d="M${x-48} ${16*k}L${x-34} ${48*k}H${x+34}L${x+48} ${16*k}Z" fill="#4a4d55"/>`}).join("");
+  if(c.slope)s+=[-175,-75,0,75,175].map(x=>`<path d="M${x-7} -9L${x+5} 0L${x-7} 9" fill="none" stroke="#ffd600" stroke-width="3" opacity=".75"/>`).join("");
+  if(c.slope)top.push({x:G.sx,y:-62,g:`<text text-anchor="middle" font-size="12" font-weight="700" fill="#fff" stroke="#000" stroke-width="3" style="paint-order:stroke">SUBIDA ➜</text>`,rot:true});
+ }
+ return {s,top};
+}
+// cada obstáculo fica na faixa do veículo indicado (0 vem da esquerda, 1 da direita)
+const obstacle=i=>`<g transform="translate(${i?36:-36} ${i?-17:17})"><rect x="-17" y="-13" width="34" height="26" rx="3" fill="#ffb300"/><path d="M-13-13L-1 13M1-13L13 13" stroke="#222" stroke-width="5"/></g>`;
+function decor(c,rural){
+ let s="",i=0,n=0;
+ while(n<16&&i++<300){
+  const x=Math.random()*440-220,y=Math.random()*440-220,r=Math.hypot(x,y);
+  const bad=c.k==="n"||c.k==="m"?(c.k==="n"?Math.abs(y)<78:y>-70&&y<140)||(c.k==="m"&&y>=140&&Math.abs(x+112+(y-112)*1.405)<50):r<120||c.arms.some(a=>{const u=CV(a),p=x*u[0]+y*u[1];return p>0&&Math.abs(x*u[1]-y*u[0])<72})||(c.rail!=null&&Math.abs(y-138)<40);
+  if(bad)continue;n++;
+  s+=rural||Math.random()<.5?`<circle cx="${x}" cy="${y}" r="${10+Math.random()*9}" fill="#2f6b34"/><circle cx="${x-3}" cy="${y-3}" r="6" fill="#4b8f49"/>`:`<g transform="translate(${x} ${y})"><rect x="-18" y="-14" width="36" height="28" fill="${["#b5654a","#8d6e63","#a1887f","#7986a8"][n%4]}"/><path d="M-18 0H18" stroke="rgba(0,0,0,.35)" stroke-width="2"/></g>`;
+ }
+ return s;
+}
+// sorteia cada pergunta entre todos os casos: podem repetir, mas nunca duas vezes seguidas
+// mods: [chave, nome, o caso conta?, desenho]; com vários ligados, entra quem cumprir pelo menos um
+const tem=t=>c=>c.v.some(v=>v.t===t);
+const CED_MODS=[
+ ["nivel","Passagem de Nível",c=>c.rail!=null,"M12 8l24 20M36 8L12 28M24 28v14M16 42h16"],
+ ["inem","INEM",tem("amb"),"M19 8h10v11h11v10H29v11H19V29H8V19h11z"],
+ ["policia","Polícia",tem("police"),"M24 6l16 6v12c0 10-7 15-16 18C15 39 8 34 8 24V12z"],
+ ["militar","Militar",tem("army"),"M24 7l5 11 12 1-9 8 3 13-11-7-11 7 3-13-9-8 12-1z"],
+ ["bombeiros","Bombeiros",tem("fire"),"M24 6c2 9 14 13 14 23a14 14 0 0 1-28 0c0-6 3-10 7-13 0 5 2 7 4 7 3-4 1-11 3-17z"],
+ ["pisca","Pisca",c=>c.v.some((v,i)=>blinkSide(c,i)),"M18 14L8 24l10 10M8 24h13M30 14l10 10-10 10M40 24H27"]];
+const cedMods=()=>CED_MODS.map(m=>m[0]).filter(k=>Array.isArray(P.cedMods)&&P.cedMods.includes(k));
+const cedPool=()=>{const on=CED_MODS.filter(m=>cedMods().includes(m[0]));return CASES.map((c,i)=>i).filter(i=>!on.length||on.some(m=>m[2](CASES[i])))};
+// sem repetir duas vezes seguidas, exceto se só houver um caso
+const cedDraw=n=>{const p=cedPool(),q=[];while(q.length<n){const i=p[Math.floor(Math.random()*p.length)];if(p.length===1||i!==q[q.length-1])q.push(i)}return q};
+const cedPicker=()=>{const sel=cedMods(),n=cedPool().length;return `<h2>Mods</h2>
+ <div class="mods${sel.length?" sel":S.showMods?" show":""}"><div class="opts">${CED_MODS.map(([k,nome,,d])=>`<button class="opt" data-ced-mod="${k}" aria-pressed="${sel.includes(k)}"><svg class="i" viewBox="0 0 48 48" aria-hidden="true"><path d="${d}"/></svg>${nome}</button>`).join("")}</div>
+ ${sel.length?"":`<button class="allq" data-allq="1"><svg class="i" viewBox="30 4 148 100" aria-hidden="true"><path d="M64 40l13-20q2-4 7-4h40q5 0 7 4l13 20M50 84V50l10-10h88l10 10v34zM56 84v12h18V84M134 84v12h18V84M84 70h40"/><circle cx="68" cy="60" r="6"/><circle cx="140" cy="60" r="6"/></svg>Todas As Perguntas</button>`}</div>
+ ${sel.length?`<p class="mute">${n===1?"1 caso com este filtro: repete-se.":n+" casos com este filtro."}</p>`:""}`};
+// no telemóvel não há rato: um toque abre os mods e um toque fora volta a fechar
+document.addEventListener("click",e=>{if(!S.showMods||!e.target.isConnected||e.target.closest(".mods"))return;S.showMods=false;document.querySelector(".mods")?.classList.remove("show")});
+const cedSize=()=>COUNTS.includes(S.nCed)?S.nCed:10;
+// relógio do minijogo (as perguntas abertas pela lista não têm)
+const cedClock=()=>({timer:P.relogio,limit:P.relogio?P.limit:0,t0:Date.now()});
+// devolve true se o tempo acabou e o jogo foi fechado agora
+function cedExpire(){
+ const G=S.cg;
+ if(!G||G.t1||!G.limit||S.view!=="ced"||Date.now()<G.t0+G.limit*60000)return false;
+ G.t1=G.t0+G.limit*60000;G.n=G.order.length;record({tests:1});render();
+ return true;
+}
+const cedNew=()=>{const k=cedSize();S.cg={...cedClock(),v:3,size:k,mods:cedMods().join(),order:cedDraw(k),n:0,clean:0,done:[]};cedCase();S.view="ced"};
+function cedCase(){
+ const G=S.cg,c=CASES[G.order[G.n]];
+ G.gone=[];G.miss=0;G.msg="";G.parked=null;G.ahead=null;G.driver=null;
+ G.rot=c.k==="n"||c.k==="m"?shuffle([0,-8,8,180,172,-172])[0]:shuffle([0,90,180,270,12,-14,104,196])[0];
+ G.colors=shuffle([...PAINT]);G.sx=0;
+ const rural=c.rural||c.k==="m"||c.slope||(c.thin&&Math.random()<.7)||(!c.town&&Math.random()<.35);
+ G.ground=rural?"#5c8a48":"#8f9498";G.decor=decor(c,rural);
+}
+const label=(c,i)=>c.v[i].l||"ABCDE"[i];
+// lado do pisca ("l" esquerda, "r" direita); bicicletas e carroças não têm
+function blinkSide(c,i){
+ const v=c.v[i];if(v.t==="bike"||v.t==="cart")return "";
+ if(v.b)return v.b;
+ if(c.k==="r")return "r";
+ if(c.k==="n")return !c.thin&&(c.obs||[]).includes(i)?"l":"";
+ if(v.f==null)return "";
+ const d=((v.to-v.f-180)%360+540)%360-180;
+ return d>30?"r":d<-30?"l":"";
+}
+// na rotunda o pisca só acende depois de passar a saída anterior (ver place)
+function blinkSvg(c,i){
+ const s=blinkSide(c,i);if(!s)return "";
+ const t=c.v[i].t,[w,h]=VEH[t];
+ // farolins nos cantos, dentro do contorno da carroçaria (o reboque é mais estreito)
+ const at=[[w/2-7,0],[-w/2+1,t==="trailer"?2:0]];
+ const k=s==="l"?-1:1;
+  // metade do farolim fica fora da carroçaria
+  const lamp=([x,m],f)=>`<rect x="${x-.5}" y="${k*(h/2-m)-3}" width="7" height="6" rx="2" fill="${f}" stroke="#111" stroke-width="1.2"/>`;
+  // três traços de luz a apontar para fora, com contorno escuro
+  const rays=([x,m],i)=>{const cx=x+3,y=k*(h/2-m),e=i?-1:1,d=`M${cx} ${y+k*5}v${k*5}M${cx+e*4.5} ${y+k*4}l${e*3.5} ${k*3.5}M${cx-e*4.5} ${y+k*4}l${-e*2} ${k*4}`;return `<path d="${d}" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffd000" stroke-width="2.2" stroke-linecap="round"/>`};
+ return `<g data-pisca${c.k==="r"?' style="display:none"':""}>${at.map(p=>lamp(p,"#8a5200")).join("")}<g class="pisca">${at.map((p,i)=>rays(p,i)+lamp(p,"#ffd000")).join("")}</g></g>`;
+}
+function cedSvg(){
+ const G=S.cg,c=CASES[G.order[G.n]],{s,top}=scene(c,G),a=G.rot*Math.PI/180,rp=(x,y)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
+ const paths=c.v.map((v,i)=>G.gone.includes(i)?"":`<path class="way" data-way="${i}" d="${v.p}" fill="none" stroke="${G.colors[i]}" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>`).join("");
+ const cars=c.v.map((v,i)=>G.gone.includes(i)?"":`<g class="veh" data-car="${i}" tabindex="0" role="button" aria-label="Veículo ${label(c,i)}"><g class="body">${vehSvg(v.t,G.colors[i])}${blinkSvg(c,i)}</g></g>`).join("");
+ const tags=c.v.map((v,i)=>`<g class="tag" data-tag="${i}"${G.gone.includes(i)?' style="display:none"':""}><g><g class="body"><g><circle r="9" fill="#fff" stroke="${G.colors[i]}" stroke-width="3"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#111">${label(c,i)}</text>${(n=>n?`<text y="-24" text-anchor="middle" font-size="11" font-weight="600" fill="#fff" stroke="#000" stroke-width="3" style="paint-order:stroke">${n[0].toUpperCase()+n.slice(1)}</text>`:"")(v.note||{amb:"INEM",police:"PSP",fire:"Bombeiros"}[v.t])}</g></g></g></g>`).join("");
+ const ups=top.map(o=>{const p=rp(o.x,o.y);return `<g transform="translate(${cp(p)})${o.rot?` rotate(${Math.abs(G.rot)>90?G.rot-180:G.rot})`:""}">${o.rot&&Math.abs(G.rot)>90?o.g.replace("SUBIDA ➜","⬅ SUBIDA"):o.g}</g>`}).join("");
+ return `<svg class="map" viewBox="-200 -200 400 400" style="background:${G.ground}"><g transform="rotate(${G.rot})">${G.decor}${s}${paths}${(c.obs||[]).map(obstacle).join("")}${cars}</g>${ups}${tags}</svg>`;
+}
+function place(i,len){
+ const way=app.querySelector(`[data-way="${i}"]`),g=app.querySelector(`[data-car="${i}"]`);if(!way||!g)return;
+ const p=way.getPointAtLength(len),q=way.getPointAtLength(len+2),ang=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+ pose(i,p.x,p.y,ang);
+ const b=g.querySelector("[data-pisca]");
+ if(b){
+  // o pisca desliga quando a manobra acaba, ou seja, quando começa a reta final do trajeto
+  const [x1,y1,x2,y2]=way.getAttribute("d").match(/-?\d+(\.\d+)?/g).slice(-4).map(Number),end=way.getTotalLength()-Math.hypot(x2-x1,y2-y1);
+  const cs=CASES[S.cg.order[S.cg.n]],ex=cs.v[i].ex;
+   const started=cs.k!=="r"||(ex!=null?(Math.atan2(p.y,p.x)*180/Math.PI-ex+720)%360<65:i?p.y<-5:p.x>5);
+  b.style.display=started&&len<end?"":"none";
+ }
+}
+// apaga o tracejado já percorrido; os pontos que faltam ficam no mesmo sítio
+function eat(way,s){
+ way.style.strokeDasharray="2 8 ".repeat(99)+"2 2000";
+ way.style.strokeDashoffset=-Math.ceil(s/10)*10;
+}
+function pose(i,x,y,ang){
+ const g=app.querySelector(`[data-car="${i}"]`),t=app.querySelector(`[data-tag="${i}"]`);if(!g)return;
+ g.setAttribute("transform",`translate(${x} ${y}) rotate(${ang})`);
+ // a letra abana na mesma direção que o veículo, mas fica direita
+ const dir=ang+S.cg.rot;t.firstChild.setAttribute("transform",`rotate(${dir})`);t.querySelector(".body").firstChild.setAttribute("transform",`rotate(${-dir})`);
+ // nos veículos de urgência a letra fica atrás, para não tapar a sirene
+ const off=["amb","fire","police"].includes(CASES[S.cg.order[S.cg.n]].v[i].t)?-10:0,r=ang*Math.PI/180,tx=x+off*Math.cos(r),ty=y+off*Math.sin(r);
+ const a=S.cg.rot*Math.PI/180;t.setAttribute("transform",`translate(${tx*Math.cos(a)-ty*Math.sin(a)} ${tx*Math.sin(a)+ty*Math.cos(a)})`);
+}
+const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const tween=(ms,f)=>new Promise(done=>{if(still()){f(1);return done()}const t0=performance.now();(function step(t){const k=Math.max(0,Math.min(1,(t-t0)/ms));f(k*k*(3-2*k));k<1?requestAnimationFrame(step):done()})(t0)});
+function ced(){
+ const G=S.cg;
+ if(G.n>=G.order.length){
+  app.innerHTML=`<div class="card"><h1>${G.clean} de ${G.order.length} perguntas sem erros</h1>${G.timer?`<p class="mute">Tempo: ${mmss(elapsed(G))}${G.done.length<G.order.length?" · o tempo acabou":""}</p>`:""}${G.done.length<G.order.length?`<h2 class="skip">Não Respondeu (${G.order.length-G.done.length})</h2>${G.order.slice(G.done.length).map(i=>`<div class="item skip"><b>${i+1}. ${CASES[i].n}</b><br>${CASES[i].r}</div>`).join("")}`:""}${G.done.some(d=>!d.ok)?`<h2>Para rever</h2>${[...new Set(G.done.filter(d=>!d.ok).map(d=>d.c))].map(i=>`<div class="item bad"><b>${i+1}. ${CASES[i].n}</b><br>${CASES[i].r}</div>`).join("")}`:G.done.length<G.order.length?"":`<p class="mute">Nenhum erro.</p>`}
+  <div class="row" style="margin-top:16px">${G.done.some(d=>!d.ok)?`<button class="main" data-act="cedwrong">Repetir os errados</button>`:""}<button data-act="cednew">Jogar outra vez</button><button data-act="quit">Voltar ao início</button></div></div>`;return}
+ const c=CASES[G.order[G.n]],over=G.over;
+ app.innerHTML=`<div class="card">${G.one?"":`<div class="mute top"><span>Pergunta ${G.n+1} de ${G.order.length}</span></div><div class="bar"><i style="width:${G.n/G.order.length*100}%"></i></div>`}
+ <div class="top" style="gap:12px;${G.one?"":"margin-top:14px"}"><h1 style="margin:0">${G.order[G.n]+1}. ${c.n}</h1><span class="score" style="flex:none;font-size:.9rem">${G.timer?`<span class="clock" id="clock" role="timer">${clockText(G)}</span>`:""}<span aria-label="${G.wrong||0} cliques errados">${G.wrong||0}<svg viewBox="0 0 24 24" style="stroke:var(--no)" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span aria-label="${G.clean} certas">${G.clean}<svg viewBox="0 0 24 24" style="stroke:var(--ok)" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></span></span></div>${c.town?`<div class="mute">${c.town}</div>`:""}
+ ${cedSvg()}
+ <div id="cedmsg" aria-live="polite">${G.over?`<div class="item ${G.miss?"bad":""}">${c.r}</div>`:""}</div>
+ ${G.over?`<button class="main big" data-act="${G.one?"cedback":"cednext"}">${G.one?"Voltar":G.n+1<G.order.length?"Seguinte":"Ver resumo"}</button>`:""}</div>
+ <button class="danger" style="width:fit-content" data-act="${G.one?"cedback":"quit"}">Sair</button>`;
+ c.v.forEach((v,i)=>{if(!G.gone.includes(i))place(i,0)});
+ // quem fez marcha atrás fica onde encostou
+   if(G.parked)pose(...G.parked);
+  // o percurso à frente e o condutor também se mantêm
+  if(G.ahead)app.querySelector(`[data-way="${G.ahead[0]}"]`)?.setAttribute("d",G.ahead[1]);
+  if(G.driver)app.querySelector(".map").insertAdjacentHTML("beforeend",G.driver);
+ if(over)app.querySelector("[data-act=cednext],[data-act=cedback]").focus({preventScroll:true});
+}
+// quem tem de passar antes do veículo i e ainda não passou
+function blockers(c,G,i){
+ if(c.cycle){ // o primeiro é livre; depois, cada um espera por quem tem à direita
+  if(!G.gone.length)return [];
+  const right=c.v.findIndex(v=>v.f===(c.v[i].f+270)%360);return G.gone.includes(right)?[]:[right];
+ }
+ return c.after.filter(([a,b])=>b===i&&!G.gone.includes(a)).map(x=>x[0]);
+}
+let driving=false;
+// marcha atrás em S: rodas da frente a virar, luzes brancas atrás e o condutor, em destaque, a olhar para trás
+async function reverse(o,x0,x1,y1){
+ const G=S.cg,g=app.querySelector(`[data-car="${o}"]`),map=app.querySelector(".map");if(!g||!map)return;
+ const [w,h]=VEH[CASES[G.order[G.n]].v[o].t];
+ const wheel=y=>`<g transform="translate(${w/2-9} ${y})"><rect class="fw" x="-6" y="-2.5" width="12" height="5" rx="1.5" fill="#111" stroke="#fff" stroke-width=".8"/></g>`;
+ const lamp=y=>`<rect x="${-w/2-1}" y="${y}" width="4" height="5" rx="1" fill="#fff" stroke="#111" stroke-width=".8"/>`;
+ g.querySelector(".body").insertAdjacentHTML("beforeend",`<g data-rv>${wheel(-h/2-1)}${wheel(h/2+1)}${lamp(-h/2+1)}${lamp(h/2-6)}</g>`);
+ map.insertAdjacentHTML("beforeend",`<g data-drv transform="translate(-148 148)" aria-hidden="true" style="pointer-events:none"><circle r="44" fill="#23262d" stroke="${G.colors[o]}" stroke-width="4"/><ellipse cy="16" rx="25" ry="11" fill="${G.colors[o]}"/><g transform="translate(0 -17)"><g class="sw-turn" fill="none" stroke="#e8e8ee" stroke-linecap="round"><circle r="16" stroke-width="4.5"/><path d="M-15 0H15M0 0V15" stroke-width="3"/><path d="M0-19v6" stroke="#ffd000" stroke-width="4"/></g></g><path class="arms" d="M-19 13Q-24-4-14-15M19 13Q24-4 14-15" fill="none" stroke="#f1c9a5" stroke-width="6" stroke-linecap="round"/><g transform="translate(0 13)"><g class="head"><circle cy="-10" r="3.5" fill="#f1c9a5"/><circle r="10" fill="#5b3a1a"/><path d="M-8-6Q0-14 8-6Q0-9-8-6Z" fill="#f1c9a5"/></g></g></g>`);
+ const way=app.querySelector(`[data-way="${o}"]`),fws=g.querySelectorAll(".fw"),sw=map.querySelector(".sw-turn"),head=map.querySelector(".head");
+ const D=x1-x0,P0=[x0,0],P1=[x0+D*.35,0],P2=[x1-D*.35,y1],P3=[x1,y1],h0=o?-1:1;
+ const bz=(t,i)=>(1-t)**3*P0[i]+3*(1-t)**2*t*P1[i]+3*(1-t)*t*t*P2[i]+t**3*P3[i];
+ const dz=(t,i)=>(1-t)**2*(P1[i]-P0[i])+2*(1-t)*t*(P2[i]-P1[i])+t*t*(P3[i]-P2[i]);
+ let end;
+ await tween(2400,t=>{
+  const turnIt=Math.sin(2*Math.PI*t),ang=Math.atan2(-dz(t,1),-dz(t,0))*180/Math.PI;
+  end=[o,bz(t,0),bz(t,1),Math.abs(y1)&&t<1?ang:h0>0?0:180];
+     pose(...end);
+   // tracejado à frente: o caminho já recuado, percorrido ao contrário, e depois a direito
+   const mix=(a,b)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],q1=mix(P0,P1),q2=mix(q1,mix(P1,P2));
+   G.ahead=[o,`M${cp([bz(t,0),bz(t,1)])}C${cp(q2)} ${cp(q1)} ${cp(P0)}L${330*h0} 0`];
+   if(way)way.setAttribute("d",G.ahead[1]);
+
+  fws.forEach(f=>f.setAttribute("transform",`rotate(${turnIt*30})`));
+  sw.setAttribute("transform",`rotate(${turnIt*130})`);
+  head.setAttribute("transform",`rotate(${150*Math.min(1,t*5,(1-t)*5)})`);
+ });
+   app.querySelectorAll("[data-rv]").forEach(e=>e.remove());
+  if(S.cg===G){G.parked=end;G.driver=map.querySelector("[data-drv]").outerHTML}
+}
+async function pickCar(i){
+ const G=S.cg;if(cedExpire()||driving||!G||G.over||G.gone.includes(i))return;
+ const c=CASES[G.order[G.n]],main=c.v[i].with??i,need=blockers(c,G,main);
+ if(need.length){
+  // um toque errado repetido no mesmo veículo é ignorado durante 0,5 s
+  G.lock=G.lock||{};if(Date.now()<G.lock[main])return;G.lock[main]=Date.now()+500;
+  const cool=app.querySelectorAll(`[data-car="${i}"],[data-tag="${i}"]`);cool.forEach(e=>e.classList.add("cool"));setTimeout(()=>cool.forEach(e=>e.classList.remove("cool")),500);
+  G.miss++;G.wrong=(G.wrong||0)+1;const xs=app.querySelector(".score span:not(.clock)");xs.firstChild.textContent=G.wrong;xs.setAttribute("aria-label",G.wrong+" cliques errados");$("cedmsg").innerHTML=`<div class="item bad">Ainda não: o ${label(c,main)} tem de esperar. Tenta outro.</div>`;
+  app.querySelectorAll(`[data-car="${i}"] .body,[data-tag="${i}"] .body`).forEach(b=>{b.classList.remove("shake");void b.getBBox();b.classList.add("shake")});return}
+ driving=true;G.lock={};$("cedmsg").innerHTML="";
+ const move=[main,...c.v.map((v,j)=>v.with===main?j:-1).filter(j=>j>=0)];
+ // em vias estreitas quem cede recua (ou encosta) e o outro contorna o que for preciso
+ if(c.k==="n"&&!(c.thin&&G.gone.length)){
+  const o=1-i,k=o?-1:1,y=c.thin?0:17*k,x0=-k*(c.bays?60:112);
+  // sem refúgio, recua um pouco e encosta à berma
+  if(c.thin)await reverse(o,x0,c.bays?-k*(60+c.bays[o]):x0-k*55,32*k);
+  // saiu a meio da marcha atrás: o jogo acabou
+  if(S.cg!==G||S.view!=="ced"||G.t1){driving=false;return}
+  const d=i?-1:1,way=app.querySelector(`[data-way="${i}"]`),yi=c.thin?0:17*d,ys=(c.obs||[]).includes(i)?-17*d:yi,x=c.bays?60:112;
+  way.setAttribute("d",`M${-x*d} ${yi}C${-80*d} ${yi} ${-75*d} ${ys} ${-36*d} ${ys}S${20*d} ${yi} ${70*d} ${yi}L${330*d} ${yi}`);
+ }
+ await Promise.all(move.map(j=>{const way=app.querySelector(`[data-way="${j}"]`),len=way.getTotalLength();return tween(1000,k=>{const s=k*Math.min(len,420);place(j,s);eat(way,s)})}));
+ driving=false;
+ if(S.cg!==G||S.view!=="ced"||G.t1)return;
+ G.gone.push(...move);
+ // acaba quando todos os que interessam passaram (nas vias estreitas, também tocas no segundo)
+ const left=c.v.map((v,j)=>j).filter(j=>v_counts(c,j)&&!G.gone.includes(j));
+ if(!left.length){G.over=true;const ok=!G.miss;G.clean+=+ok;G.done.push({c:G.order[G.n],ok});record({answered:1,correct:+ok});if(G.timer&&G.n+1>=G.order.length)G.t1=Date.now()}
+ ced();
+}
+const v_counts=(c,j)=>c.v[j].with==null;
+function cedAct(act){
+ const G=S.cg;
+ if(act==="cednext"&&cedExpire())return;
+ if(act==="cednew"){cedNew()}
+ else if(act==="cedback"){S.cg=null;S.openList=false;S.openCed=true;S.open=S.openTas=false;S.view="home"}
+ else if(act==="cednext"){G.n++;G.over=false;if(G.n<G.order.length)cedCase();else record({tests:1})}
+ else if(act==="cedwrong"){const w=[...new Set(G.done.filter(d=>!d.ok).map(d=>d.c))];S.cg={...cedClock(),v:3,size:cedSize(),mods:cedMods().join(),order:shuffle(w),n:0,clean:0,done:[]};cedCase()}
+ render();
+}
+const cedOne=i=>{S.cg={v:3,one:true,order:[i],n:0,clean:0,done:[]};cedCase();S.view="ced"};
+// pesquisa pelo nome, sem ligar a maiúsculas nem a acentos
+const plain=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const qHit=c=>plain(c.n).includes(plain(S.qFind||""));
+document.addEventListener("input",e=>{if(e.target.id!=="qfind")return;S.qFind=e.target.value;let n=0;document.querySelectorAll(".qlist [data-one]").forEach(b=>{b.hidden=!qHit(CASES[+b.dataset.one]);if(!b.hidden)n++});$("qnone").hidden=n>0;document.querySelector(".qlist").scrollTop=0});
+const cedList=()=>`<details class="vel list-q"${S.openList?" open":""}><summary><span>Perguntas</span><span class="chev">▾</span></summary><input id="qfind" type="search" class="field" autocomplete="off" aria-label="Pesquisar pergunta pelo nome" placeholder="Pesquisar..." value="${esc(S.qFind||"")}"><div class="qlist">${CASES.map((c,i)=>`<button class="item-row" data-one="${i}"${qHit(c)?"":" hidden"}><span>${i+1}. ${c.n}</span><span>›</span></button>`).join("")}<p class="mute" id="qnone"${CASES.some(qHit)?" hidden":""}>Nenhuma pergunta com esse nome.</p></div></details>`;
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("list-q"))S.openList=e.target.open},true);
+const cedCard=()=>{return `<div class="card menu-card"><details class="menu" data-menu="openCed"${S.openCed?" open":""}><summary><h1>Cedência de Passagem</h1><span class="chev" aria-hidden="true">▾</span></summary><div class="mute" style="margin-top:4px">Minijogos vistos de cima, ${CASES.length} casos.</div>
+ <h2>Número de Perguntas</h2><div class="counts">${COUNTS.map(c=>`<button data-count-ced="${c}" class="${cedSize()===c?"on":""}">${c}</button>`).join("")}</div>
+ ${limitRow()}
+ ${cedPicker()}
+ <button class="main big" data-act="cednew">Começar</button>
+ ${cedList()}</details></div>`};
+document.addEventListener("click",e=>{const g=e.target.closest("[data-car],[data-tag]");if(g&&S.view==="ced")pickCar(+(g.dataset.car??g.dataset.tag))});
+document.addEventListener("keydown",e=>{const g=e.target.closest&&e.target.closest("[data-car]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickCar(+g.dataset.car)}});
+
 /* ---------- sinais ---------- */
 function sign(j,loc){
  const on=roads().includes(j);
@@ -255,8 +805,8 @@ function expire(){
  return true;
 }
 setInterval(()=>{
- if(expire())return;
- const el=$("clock"),Q=S.quiz;
+ if(expire()||cedExpire())return;
+ const el=$("clock"),Q=S.view==="ced"?S.cg:S.quiz;
  if(el&&Q&&Q.timer){el.textContent=clockText(Q);el.classList.toggle("low",!!Q.limit&&Q.limit*60-elapsed(Q)<=30)}
 },250);
 
@@ -362,8 +912,8 @@ function settings(){
  <h2>Opções na escolha múltipla</h2><div class="counts three">${[2,3,4].map(n=>`<button data-n="${n}" class="${P.n===n?"on":""}">${n}</button>`).join("")}</div>
  <h2>Temporizador</h2><div class="counts two"><button data-timer="0" class="${P.relogio?"":"on"}">Desligado</button><button data-timer="1" class="${P.relogio?"on":""}">Ligado</button></div>
   ${P.relogio?`<h2>Tempo Limite</h2><div class="counts lim">${LIMITS.map(m=>`<button data-limit="${m}" class="${P.limit===m?"on":""}"${m?"":` aria-label="Sem limite" title="Sem limite"`}>${m||"X"}</button>`).join("")}</div>`:""}
-  <h2>Link do teu perfil
-  <div><input id="bc" type="url" class="field" autocomplete="off" aria-label="Link do teu perfil no Bom Condutor" placeholder="https://www.bomcondutor.pt/…" value="${esc(P.bc||"")}"><button class="main big" style="margin-top:10px" data-act="savebc">Guardar</button></div>
+  <h2>Link do teu perfil</h2>
+  <div style="display:flex;gap:8px"><input id="bc" style="flex:1;min-width:0" type="url" class="field" autocomplete="off" aria-label="Link do teu perfil no Bom Condutor" placeholder="https://www.bomcondutor.pt/…" value="${esc(P.bc||"")}"><button class="main" style="flex:none;border-radius:14px;padding:10px 18px" data-act="savebc">Guardar</button></div>
  <p class="mute" aria-live="polite">${S.bcMsg||""}</p></div>`;
 }
 function saveBc(){
@@ -380,7 +930,7 @@ function saveBc(){
 const limitRow=()=>P.relogio?`<h2>Tempo Limite</h2><div class="counts lim">${LIMITS.map(m=>`<button data-limit="${m}" class="${P.limit===m?"on":""}"${m?"":` aria-label="Sem limite" title="Sem limite"`}>${m||"X"}</button>`).join("")}</div>`:"";
 function render(){
  const Q=S.quiz;
- $("navU").className="icon"+(S.view==="user"?" on":"");$("navS").className="icon"+(S.view==="set"?" on":"");$("navT").className="tab"+(["home","quiz","end"].includes(S.view)?" on":"");$("navE").className="tab"+(S.view==="study"?" on":"");$("navX").className="tab"+(S.view==="exams"?" on":"");
+ $("navU").className="icon"+(S.view==="user"?" on":"");$("navS").className="icon"+(S.view==="set"?" on":"");$("navT").className="tab"+(["home","quiz","end","ced"].includes(S.view)?" on":"");$("navE").className="tab"+(S.view==="study"?" on":"");$("navX").className="tab"+(S.view==="exams"?" on":"");
  if(S.view==="home"){
   app.innerHTML=`<div class="card menu-card"><details class="menu" data-menu="open"${S.open?" open":""}><summary><h1>Velocidades</h1><span class="chev" aria-hidden="true">▾</span></summary>
   <h2>Tipo</h2><div class="counts two">${Object.entries(TESTS).map(([k,t])=>`<button data-test="${k}" class="${S.test===k?"on":""}">${t.name}</button>`).join("")}</div>
@@ -402,7 +952,7 @@ function render(){
   <button class="opt" data-act="mc" aria-pressed="${P.mc}"><svg class="i" viewBox="0 0 48 48">${P.mc?`<use href="#list"/>`:`<path d="M9 10h30M9 24h30M9 38h30"/>`}</svg>${P.mc?"Múltipla":"Escrita"}</button>
   <button class="opt" data-act="prob" aria-pressed="${!!P.prob}"><svg class="i" viewBox="0 0 48 48"><path d="M10 42L18 6h12l8 36zM15 20h18M12 32h24"/></svg>Regime Probatório</button>
   </div>
-  <button class="main big" data-act="start" data-game="tas">Começar</button></details></div>`;
+  <button class="main big" data-act="start" data-game="tas">Começar</button></details></div>`+cedCard();
  }else if(S.view==="quiz"){
   const q=Q.qs[Q.n],r=Q.done[Q.n];
   const good=Q.done.filter(d=>d.ok).length,bad=Q.done.length-good;
@@ -424,7 +974,8 @@ function render(){
   ${skip.length?`<h2 class="skip">Não Respondeu (${skip.length})</h2>${skip.map(q=>`<div class="item skip">${question(q)}<br>Correto: <b>${val(q,q.a)}</b></div>`).join("")}`:""}
   <h2>Erraste (${wrong})</h2>${list(false)}<h2>Acertaste (${c})</h2>${list(true)}
   <div class="row" style="margin-top:16px"><button class="main" data-act="start" data-game="${Q.game||"vel"}">Repetir</button><button data-act="quit">Voltar ao início</button></div></div>`;
- }else if(S.view==="study")app.innerHTML=study();
+ }else if(S.view==="ced")ced();
+ else if(S.view==="study")app.innerHTML=study();
  else if(S.view==="exams")app.innerHTML=exams();
  else if(S.view==="set")app.innerHTML=settings();
  else app.innerHTML=profile();
@@ -434,11 +985,15 @@ function refresh(){if(S.view==="user")render()}
 // só um menu aberto de cada vez
 document.addEventListener("toggle",e=>{const m=e.target;if(!m.classList.contains("menu"))return;
  if(m.open)document.querySelectorAll(".menu").forEach(o=>{if(o!==m){o.open=false;S[o.dataset.menu]=false}});
- S[m.dataset.menu]=m.open},true);
+ S[m.dataset.menu]=m.open;
+ // ao fechar o cartão, a lista de perguntas volta a começar recolhida
+ const l=!m.open&&m.querySelector(".list-q");if(l){l.open=false;S.openList=false}},true);
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  const d=b.dataset;
  if(b.id==="navT"||d.act==="quit")S.loc=newLoc();
+ // sair de um jogo termina-o; as respostas já dadas ficaram guardadas nas estatísticas
+ if(["navT","navE","navX","navS","navU"].includes(b.id)||d.act==="quit"){S.quiz=null;S.cg=null;S.openList=false}
  if(b.id==="navE"){S.view="study";S.topic=null}
  else if(d.topic){S.topic=+d.topic;render();scrollTo(0,0);return}
  else if(d.act==="back")S.topic=null
@@ -458,13 +1013,18 @@ document.addEventListener("click",e=>{
  else if(d.who)S.who=d.who;
  else if(d.topicTas){const j=+d.topicTas,r=tasTopics();if(r.length===1&&r[0]===j)return;setPref("tas",r.includes(j)?r.filter(x=>x!==j):[...r,j].sort())}
  else if(d.countTas)S.nTas=+d.countTas;
+ else if(d.countCed)S.nCed=+d.countCed;
+ else if(d.allq){S.showMods=true;b.parentNode.classList.add("show");return}
+ else if(d.cedMod){const k=d.cedMod,r=cedMods();S.showMods=!matchMedia("(hover:hover)").matches;setPref("cedMods",r.includes(k)?r.filter(x=>x!==k):[...r,k])}
+ else if(d.one){cedOne(+d.one);render();scrollTo(0,0);return}
  else if(d.pick)return answer(+d.pick);
  else if(b.id==="navU"){S.view="user";S.confirm=false;queue(flush)}
- else if(b.id==="navT"){S.view=S.quiz?(S.quiz.n<S.quiz.qs.length?"quiz":"end"):"home"}
+ else if(b.id==="navT")S.view="home"
  else if(d.test)S.test=d.test;
  else if(d.count)S.count=+d.count;
  else if(d.act==="start"){if(S.view==="end")S.test=S.quiz.test;return start(d.game)}
  else if(d.act==="submit")return submit();
+ else if(d.act&&d.act.startsWith("ced"))return cedAct(d.act);
  else if(d.act==="quit"){S.quiz=null;S.view="home"}
  else if(d.act==="ask")S.confirm=true;
  else if(d.act==="cancel")S.confirm=false;
@@ -494,7 +1054,7 @@ document.addEventListener("keydown",e=>{
  else if(e.target.id==="in"){e.preventDefault();if(!e.repeat)submit()}
 });
 paint();
-function boot(d){if(d&&d.S)S=d.S;render()}
+function boot(d){if(d&&d.S)S=d.S;if(S.cg&&S.cg.v!==3){S.cg=null;if(S.view==="ced")S.view="home"}render()}
 window.claude?.hot?.snapshot(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 </script>
