@@ -117,6 +117,9 @@ blockquote{margin:20px 0;padding:6px 14px;border-left:3px solid var(--ac);color:
 #app ::-webkit-scrollbar{width:calc(12px / var(--z,1));height:calc(12px / var(--z,1))}
 #app ::-webkit-scrollbar-thumb{border-width:calc(3px / var(--z,1))}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--ac) transparent}}.qlist .item-row{padding:11px 4px}.qlist [hidden]{display:none}.list-q summary{font-weight:700;font-size:18px}.list-q .field{margin-top:12px;background:var(--card)}
+/* X de limpar a pesquisa: desenho próprio em vez do do browser */
+#qfind::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin:0 0 0 8px;cursor:pointer;background:var(--mute);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E") center/contain no-repeat}
+#qfind::-webkit-search-cancel-button:hover{background:var(--ac)}
 .mods{position:relative}.mods .opts{grid-template-columns:repeat(3,1fr);opacity:0;transition:opacity .25s}
 .mods .opt svg{height:34px}.mods .opt{padding:12px 4px;line-height:1.2}
 .allq{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:20px;background:var(--bg);border-color:var(--ac);font-weight:600;transition:opacity .25s}
@@ -765,9 +768,10 @@ function cedAct(act){
 const cedOne=i=>{S.cg={v:3,one:true,order:[i],n:0,clean:0,done:[]};cedCase();S.view="ced"};
 // pesquisa pelo nome, sem ligar a maiúsculas nem a acentos
 const plain=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
-const qHit=c=>plain(c.n).includes(plain(S.qFind||""));
-document.addEventListener("input",e=>{if(e.target.id!=="qfind")return;S.qFind=e.target.value;let n=0;document.querySelectorAll(".qlist [data-one]").forEach(b=>{b.hidden=!qHit(CASES[+b.dataset.one]);if(!b.hidden)n++});$("qnone").hidden=n>0;document.querySelector(".qlist").scrollTop=0});
-const cedList=()=>`<details class="vel list-q"${S.openList?" open":""}><summary><span>Perguntas</span><span class="chev">▾</span></summary><input id="qfind" type="search" class="field" autocomplete="off" aria-label="Pesquisar pergunta pelo nome" placeholder="Pesquisar..." value="${esc(S.qFind||"")}"><div class="qlist">${CASES.map((c,i)=>`<button class="item-row" data-one="${i}"${qHit(c)?"":" hidden"}><span>${i+1}. ${c.n}</span><span>›</span></button>`).join("")}<p class="mute" id="qnone"${CASES.some(qHit)?" hidden":""}>Nenhuma pergunta com esse nome.</p></div></details>`;
+// só algarismos (com ou sem "nº", "#" ou ponto) procura pelo número; o resto procura no nome
+const qHit=(c,i)=>{const f=plain(S.qFind||""),n=f.match(/^(?:#|n\.?[º°o]\.?)?\s*(\d+)\.?$/);return n?String(i+1).startsWith(n[1]):plain(c.n).includes(f)};
+document.addEventListener("input",e=>{if(e.target.id!=="qfind")return;S.qFind=e.target.value;let n=0;document.querySelectorAll(".qlist [data-one]").forEach(b=>{b.hidden=!qHit(CASES[+b.dataset.one],+b.dataset.one);if(!b.hidden)n++});$("qnone").hidden=n>0;document.querySelector(".qlist").scrollTop=0});
+const cedList=()=>`<details class="vel list-q"${S.openList?" open":""}><summary><span>Perguntas</span><span class="chev">▾</span></summary><input id="qfind" type="search" class="field" autocomplete="off" aria-label="Pesquisar pergunta pelo nome ou número" placeholder="Pesquisar..." value="${esc(S.qFind||"")}"><div class="qlist">${CASES.map((c,i)=>`<button class="item-row" data-one="${i}"${qHit(c)?"":" hidden"}><span>${i+1}. ${c.n}</span><span>›</span></button>`).join("")}<p class="mute" id="qnone"${CASES.some(qHit)?" hidden":""}>Nenhuma pergunta com esse nome ou número.</p></div></details>`;
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("list-q"))S.openList=e.target.open},true);
 const cedCard=()=>{return `<div class="card menu-card"><details class="menu" data-menu="openCed"${S.openCed?" open":""}><summary><h1>Cedência de Passagem</h1><span class="chev" aria-hidden="true">▾</span></summary><div class="mute" style="margin-top:4px">Minijogos vistos de cima, ${CASES.length} casos.</div>
  <h2>Número de Perguntas</h2><div class="counts">${COUNTS.map(c=>`<button data-count-ced="${c}" class="${cedSize()===c?"on":""}">${c}</button>`).join("")}</div>
